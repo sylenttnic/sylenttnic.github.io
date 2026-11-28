@@ -18,6 +18,12 @@ const R = (n, state) => ({ n, state });
 say(L.undoOffered([R(1, 'done'), R(2, 'done')], 2) && !L.undoOffered([R(1, 'done'), R(2, 'done')], 1), 'offered on the newest request only');
 say(!L.undoOffered([R(1, 'done'), R(2, 'ready')], 2) && !L.undoOffered([R(1, 'done'), R(2, 'ready')], 1), 'not while the newest is not live, and never on an earlier one');
 say(!L.undoOffered([R(1, 'undone')], 1) && !L.undoOffered([], 1), 'not on an undone change; nothing with no request');
+/* W469: where the account read says undo: false (a live-mode client), no Undo, even on the newest live change; true or absent as before */
+say(!L.undoOffered([R(1, 'done')], 1, false) && L.undoOffered([R(1, 'done')], 1, true) && L.undoOffered([R(1, 'done')], 1), 'W469: no Undo where the account read says undo: false; offered as before with true or nothing');
+say(/undoOffered\(acct\.requests, r\.n, acct\.undo\)/.test(fs.readFileSync(path.join(DIR, 'AccountClient.tsx'), 'utf8')), 'W469: the page passes the account read\'s undo to undoOffered');
+{ const src = fs.readFileSync(path.join(DIR, 'undo-logic.ts'), 'utf8'); const tmp = path.join(DIR, `.undo-logic-w469-mutant-${process.pid}.ts`);
+  fs.writeFileSync(tmp, src.replace('if (undo === false || !requests.length) return false;', 'if (!requests.length) return false;'));
+  try { const M = await import(pathToFileURL(tmp).href); say(M.undoOffered([R(1, 'done')], 1, false), 'W469 mutant: without the undo test a live-mode owner is offered Undo, so the arm above can fail'); } finally { fs.rmSync(tmp, { force: true }); } }
 for (const [st, b, key] of [[200, { ok: true, asked_at: 'x' }, 'asked'], [200, { ok: true, already: true }, 'asked'], [409, { ok: false, reason: 'not-latest' }, 'not_latest'], [409, { ok: false, reason: 'not-live' }, 'not_live'], [409, { ok: false, reason: 'ended' }, 'ended'], [404, { ok: false, reason: 'no-change' }, 'nothing'], [400, { ok: false, reason: 'which-change' }, 'nothing'], [500, {}, 'failed'], [200, { ok: false }, 'failed']]) {
   const o = L.undoOutcome(st, b); say(o.kind === 'done' && o.key === key, `HTTP ${st} ${JSON.stringify(b).slice(0, 36)} reads ${key}`);
 }

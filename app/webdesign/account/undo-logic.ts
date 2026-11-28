@@ -4,9 +4,10 @@
 export type UndoKey = 'asked' | 'not_latest' | 'not_live' | 'ended' | 'nothing' | 'failed';
 export type UndoOutcome = { kind: 'signed-out' } | { kind: 'done'; key: UndoKey };
 
-/* only the newest request, and only while it is live (`done`) */
-export function undoOffered(requests: { n: number; state: string | null }[], n: number): boolean {
-  if (!requests.length) return false;
+/* only the newest request, and only while it is live (`done`); never where the account read says undo is false (W469: a
+   live-mode client, until the live undo leg exists; the Worker refuses it there too) */
+export function undoOffered(requests: { n: number; state: string | null }[], n: number, undo?: boolean): boolean {
+  if (undo === false || !requests.length) return false;
   const newest = requests.reduce((a, b) => (b.n > a.n ? b : a));
   return newest.n === n && newest.state === 'done';
 }

@@ -18,7 +18,7 @@ type NotUsed = { position: number; count: number; place: 'hero' | 'gallery' | nu
 // W370 (3): an item the change guard refused, as the Worker passes it (the item's index and reason classes, never the guard's words)
 type Refused = { item: number; classes: string[] };
 type Req = { n: number; state: string | null; confirmed_at: string | null; trial: boolean; items: Item[]; not_used?: NotUsed[]; photo_items?: number; refused?: Refused[] };
-type Account = { name: string | null; ready: boolean; plan: 'trial' | 'paying' | null; trial_ends: string | null; design: number | null; site_url: string | null; requests: Req[]; sample_needed?: 'menu' | 'other' | null };
+type Account = { name: string | null; ready: boolean; plan: 'trial' | 'paying' | null; trial_ends: string | null; design: number | null; site_url: string | null; requests: Req[]; sample_needed?: 'menu' | 'other' | null; undo?: boolean };
 type View = 'loading' | 'signed-out' | 'error' | 'ok';
 type Bill = 'idle' | 'opening' | 'not_ready' | 'not_available' | 'failed';
 const LOGIN_LINK = 'https://billing.stripe.com/p/login/aFaeVcbBo1MIdZe8Ik1Jm00'; // the billing page link the terms carry (sections 4, 6)
@@ -179,7 +179,7 @@ export default function AccountClient() {
                 })()}
                 {/* W300: Undo, on the newest request only and only while it is live; asked first, sent only on the confirm */}
                 {undoSaid[r.n] ? <p className="text-sm mt-3" aria-live="polite" data-undo-said>{WORDS.undo[undoSaid[r.n]]}</p>
-                  : undoOffered(acct.requests, r.n) && (undoAsk === r.n ? <div className="mt-3" data-undo-confirm>
+                  : undoOffered(acct.requests, r.n, acct.undo) && (undoAsk === r.n ? <div className="mt-3" data-undo-confirm>
                     <p className="text-sm mb-2">{WORDS.undo.confirm_question}</p>
                     <button type="button" onClick={() => sendUndo(r.n)} disabled={undoBusy} className="rounded bg-accent px-3 py-1.5 text-sm font-semibold mr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60">{WORDS.undo.confirm_yes}</button>
                     <button type="button" onClick={() => setUndoAsk(null)} disabled={undoBusy} className="rounded border border-ink/30 px-3 py-1.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">{WORDS.undo.confirm_no}</button>
