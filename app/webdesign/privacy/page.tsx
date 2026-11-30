@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
       </div>
       <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-ink mb-2">Privacy Policy</h1>
       <p className="text-sm text-ink/60 pb-6 mb-8 border-b border-border">
-        Sylentt Partners LLC &middot; Effective 15 November 2026
+        Sylentt Partners LLC &middot; Effective 30 November 2026
       </p>
 
       <p className="text-lg text-ink/90 mb-8">
@@ -44,10 +44,10 @@ export default function PrivacyPolicy() {
         <section>
           <h2 className="text-xl font-bold text-ink mt-8 mb-3">1. Information we collected before you were a customer</h2>
           <p>
-            This is the unusual one, so it goes first. If we built a website preview for your business, we gathered information about that business <strong>before you had any contact with us</strong>. Specifically: your business name, address, phone number, published email address, opening hours, services, and publicly posted customer reviews.
+            This is the unusual one, so it goes first. If we built a website preview for your business, we gathered information about that business <strong>before you had any contact with us</strong>. Specifically: your business name, address, phone number, published email address, opening hours, services, and publicly posted customer reviews, and, for a food or drink business, published articles about it, the words quoted in them and the names of the people quoted.
           </p>
           <p className="mt-3">
-            All of it came from sources your business controls or that are published openly - your own website, your business listings, and public review pages. <strong>We did not buy your data, and we did not use any private or restricted source.</strong> We hold it only to build and offer you the site.
+            All of it came from sources your business controls or that are published openly - your own website, your business listings, public review pages and, for a food or drink business, newspapers, magazines, broadcasters and other established publications. <strong>We did not buy your data, and we did not use any private or restricted source.</strong> We hold it only to build and offer you the site.
           </p>
         </section>
 

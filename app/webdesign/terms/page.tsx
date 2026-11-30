@@ -33,7 +33,7 @@ export default function TermsOfService() {
       </div>
       <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-ink mb-2">Terms of Service</h1>
       <p className="text-sm text-ink/60 pb-6 mb-8 border-b border-border">
-        Sylentt Partners LLC, doing business as Sylentt &middot; Effective 15 November 2026
+        Sylentt Partners LLC, doing business as Sylentt &middot; Effective 30 November 2026
       </p>
 
       <p className="text-lg text-ink/90 mb-8">
@@ -161,6 +161,9 @@ export default function TermsOfService() {
           </p>
           <p className="mt-3">
             Any customer reviews shown are real, were published publicly by the people who wrote them, and appear in the reviewer&apos;s own words, shortened only where an ellipsis (…) shows a cut. If you would rather they were not displayed, tell us and we will remove them.
+          </p>
+          <p className="mt-3">
+            On the site of a restaurant, café, bakery or other food and drink business, a line saying the business was featured by a newspaper, magazine, broadcaster or other established publication sits next to the publisher&apos;s name, the year and a link to the article. Words from the article appear only as a quotation, word for word as the article has them, and only the words of a person the article names who is also named on your own site or listing. A quotation is shown whole, or shortened at its start or end, and each cut is shown with an ellipsis (…); it is never shortened in the middle. Apart from a quotation, a fact from an article appears only where your own site or listing says the same. We do not use personal blogs, listing or review sites, newswire releases, or sponsored or paid articles. If you would rather any of it were not displayed, tell us and we will remove it.
           </p>
         </section>
 
