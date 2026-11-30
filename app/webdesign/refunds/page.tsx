@@ -53,7 +53,7 @@ export default function BillingAndCancellation() {
         <section>
           <h2 className="text-xl font-bold text-ink mt-8 mb-3">The free trial</h2>
           <p>
-            If you cancel within the first 30 days, you are charged nothing at all. That is the whole point of the free month: you get to use the finished site, on your own address, before any money changes hands.
+            If you cancel within the first 30 days, you are charged nothing at all, unless you chose to start paying before day 30. That is the whole point of the free month: you get to use the finished site, on your own address, before any money changes hands.
           </p>
         </section>
 
@@ -67,7 +67,7 @@ export default function BillingAndCancellation() {
         <section>
           <h2 className="text-xl font-bold text-ink mt-8 mb-3">Monthly payments are not refunded</h2>
           <p>
-            Because you get a full free month to decide, monthly payments after the trial are not refunded as a matter of course. If something has genuinely gone wrong, write to us anyway. We would rather hear about it than not.
+            Because you get a free month to decide, and you choose whether to end it early, monthly payments are not refunded as a matter of course. If something has genuinely gone wrong, write to us anyway. We would rather hear about it than not.
           </p>
         </section>
 

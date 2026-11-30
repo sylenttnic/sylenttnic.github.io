@@ -81,13 +81,16 @@ export default function TermsOfService() {
             We want to be completely straightforward about this, because it is the part that matters most.
           </p>
           <p className="mt-3">
-            <strong>The first 30 days are free.</strong> They start when you start the plan, and no card is needed. If you cancel within those 30 days, you are charged nothing. Use them to get the site right: during the free 30 days there is no limit on tweaks (see section 6).
+            <strong>The first 30 days are free.</strong> They start when you start the plan, and no card is needed. If you cancel within those 30 days, you are charged nothing, unless you have chosen to start paying early (see the last paragraph of this section). Use them to get the site right: during the free 30 days there is no limit on tweaks (see section 6).
           </p>
           <p className="mt-3">
             <strong>Before a site goes public, we confirm the business is the customer&apos;s with one click from the email address the business itself lists publicly.</strong> That is the address on the business&apos;s own website or listing, not the address typed at checkout. Until that click, your site stays an unlisted preview, hidden from search engines. Once the business confirms, the site goes public in the design you choose (if the preview has more than one). If that design holds a section marked as a sample, it goes public once you have sent your own details for that section or asked us to remove it. If nobody confirms, the free trial ends on its own and nothing is charged. The confirmation emails each carry a &quot;this wasn&apos;t me&quot; link, and using it cancels the plan at once.
           </p>
           <p className="mt-3">
             Starting the free 30 days does not require a card. Add one before day 30 and the plan continues at <strong>$9.99 per month plus any applicable tax</strong>, renewing each month until you cancel. Add none and the trial simply ends at day 30: nothing is charged, and the site comes down. <strong>You can cancel any time</strong>, yourself, from <a href="https://billing.stripe.com/p/login/aFaeVcbBo1MIdZe8Ik1Jm00" className="text-accent-link underline">your billing page</a>, with no notice period and no phone call. Cancellation takes effect at the end of the month you have already paid for, and the site is taken offline at that point.
+          </p>
+          <p className="mt-3">
+            <strong>You can end the free days early.</strong> Once your business has confirmed the site is its own, you can choose to start paying from your account page before day 30. We then charge the first $9.99 plus any applicable tax as soon as your request reaches Stripe. Once that payment goes through, your free days end, and your unlimited tweaks end with them: from then on the plan covers unlimited content changes, as section 6 says, and the plan renews each month until you cancel. If the payment does not go through, nothing changes. Cancelling after that works as for any paid month: it takes effect at the end of the month you have paid for. Your free days end early this way only if you choose it.
           </p>
         </section>
 
@@ -101,7 +104,7 @@ export default function TermsOfService() {
             <li>After the free 30 days, changes to colours, fonts or layout, or a switch to another of the designs we built for you. These are quoted separately.</li>
           </ul>
           <p className="mt-3">
-            Hosting, SSL, backups, uptime monitoring, security patches, unlimited tweaks during the free 30 days and unlimited content changes after that are included; see sections 3 and 6. A domain, if you need one, is registered in your name after your first successful payment, or we point one you already own.
+            Hosting, SSL, backups, uptime monitoring, security patches, unlimited tweaks during the free 30 days and unlimited content changes after that are included; see sections 3 and 6.
           </p>
         </section>
 
