@@ -118,12 +118,17 @@ try {
   { // 8: the privacy lines that ship in the same act
     const rec = fs.readFileSync(path.join(ROOT, '..', 'sylentt-smb-site-generation', 'runs/client-launch/copy/W34-registrant-privacy-words.md'), 'utf8');
     const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/&apos;/g, "'").replace(/\s+/g, ' ').trim();
-    const want = [...rec.matchAll(/```tsx\n([\s\S]*?)\n```/g)].map((m) => m[1]).filter((b) => /new domain|Cloudflare Registrar/.test(b)).map(plain);
+    /* W454 (9): the "Details you give for a new domain" line is the retention record's replacement (its second block), not
+       W34's first draft ("no set end date"), which it superseded (decision-critic W454-privacy-retention-critic.md). */
+    const ret = [...fs.readFileSync(path.join(ROOT, '..', 'sylentt-smb-site-generation', 'runs/client-launch/copy/W454-privacy-retention-words.md'), 'utf8').matchAll(/```tsx\n([\s\S]*?)\n```/g)].map((m) => plain(m[1]));
+    const want = [...rec.matchAll(/```tsx\n([\s\S]*?)\n```/g)].map((m) => m[1]).filter((b) => /new domain|Cloudflare Registrar/.test(b)).map(plain)
+      .map((w) => (/^Details you give for a new domain/.test(w) && ret.length === 2 && w === ret[0] ? ret[1] : w));
     const page = await browser.newPage();
     await page.goto(`${base}/webdesign/privacy/`);
     const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
     say(want.length === 3 && want.every((w) => body.includes(w)), 'the privacy page carries the three checked lines (what, who, how long)');
     say(!body.includes('hides your name, email, phone'), 'the privacy page never says the phone is hidden (negative; privacy critic change 1)');
+    say(ret.length === 2 && !body.includes(ret[0]), 'the privacy page no longer carries the superseded "no set end date" line (negative; W454 (9))');
     await page.close(); }
   { const { page, sec } = await open(browser, base, { nd: { ...ND, registrant_on_file: true } });
     say((await text(sec)).includes(R.saved.title) && (await sec.locator('form').count()) === 0, 'details already on file: the saved block, no form');
