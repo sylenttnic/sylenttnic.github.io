@@ -137,6 +137,9 @@ export const markedRows = (e: PhotoError | null): number[] => (e && e.index !== 
 export type KindKey = 'words' | 'removal' | 'photo' | 'colours' | 'fonts' | 'layout' | 'design-swap';
 /* decision-critic condition 1 (W401-kind-words-critic): the removal label only for a WORDS item; a layout or photo item keeps its
    own kind's label (its wanted still begins Remove:), and the kinds the page sends are always the items' real kinds */
+/* W414 (g): a HINT only. The change guard's QUOTED_REMOVAL (sylenttnic/sylentt-smb-site-generation,
+   scripts/studio/change-guard.mjs) is canonical and decides what a removal is; this is its opening, through the opening quote,
+   used only to label a row. scripts/studio/quoted-removal-copy-control.mjs in that repo fails when the two differ: change both. */
 const REMOVAL_SHAPE = /^\s*(?:please\s+)?(?:remove|delete|take\s+(?:down|off|out)|get\s+rid\s+of)\b\s*(?:the\s+(?:words?|line|sentence|text)\s*)?:?\s*["\u201c]/i;
 export function kindOf(i: Item): KindKey {
   if (i.kind === 'words' && REMOVAL_SHAPE.test(i.wanted)) return 'removal';
