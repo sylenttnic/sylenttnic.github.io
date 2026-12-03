@@ -147,5 +147,14 @@ export function kindOf(i: Item): KindKey {
   return own.includes(i.kind) ? (i.kind as KindKey) : 'words';
 }
 export const kindsOf = (p: Proposal | null) => (p ? p.items.map((i) => i.kind) : []);
+/* W414 (d) (triage 2026-11-20 T6, W401-kind-words-critic F1): the confirm also sends a SHA-256 (hex) of each item's wanted, exactly
+   as the chat's answer carried it, in order. The Worker (confirm.js) records nothing whose hashes differ from the stored
+   proposal's, so a list changed after the owner saw it (a later message in the same conversation) never confirms. */
+export async function wantedHashes(p: Proposal | null): Promise<string[]> {
+  if (!p) return [];
+  const enc = new TextEncoder();
+  const hex = (b: ArrayBuffer) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
+  return Promise.all(p.items.map(async (i) => hex(await crypto.subtle.digest('SHA-256', enc.encode(i.wanted)))));
+}
 /* critic follow-up F3: a words removal reads "<label>: <the quoted words>", its Remove: prefix dropped; any other item as written */
 export const shownWanted = (i: Item) => (kindOf(i) === 'removal' ? i.wanted.replace(REMOVAL_SHAPE, '\u201c').replace(/["\u201d]\s*[.!]?\s*$/, '\u201d') : i.wanted);

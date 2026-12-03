@@ -135,5 +135,18 @@ say(!/[–—]/.test(panel + words) && /[—]/.test('a — b'), 'no em or en das
   const m1 = panel.replace('`${W.kinds[kindOf(i)]}: ${shownWanted(i)}`', 'i.wanted'), m2 = panel.replace(/, kinds: kindsOf\(proposal\)/g, '');
   say(m1 !== panel && !shows(m1) && m2 !== panel && !sends(m2), 'MUTANT: a list without kinds, or a confirm without them, is caught');
 }
+/* W414 (d): the confirm sends a SHA-256 of each item's wanted, in order; confirm.js refuses a list whose hashes differ */
+{
+  const it = (kind, wanted) => ({ kind, target: 't', wanted });
+  const h = await L.wantedHashes({ items: [it('words', 'Saturday 8 to noon'), it('layout', 'Caf\u00e9 hours')], out_of_scope: [], questions: [] });
+  const known = (await import('node:crypto')).createHash('sha256').update('Saturday 8 to noon', 'utf8').digest('hex');
+  const known2 = (await import('node:crypto')).createHash('sha256').update('Caf\u00e9 hours', 'utf8').digest('hex');
+  say(h.length === 2 && h[0] === known && h[1] === known2 && known !== known2, 'W414 (d): wantedHashes is the SHA-256 hex of each wanted (UTF-8), in order');
+  say(JSON.stringify(await L.wantedHashes(null)) === '[]', 'W414 (d): no proposal, no hashes');
+  const sendsW = (src) => (src.match(/kinds: kindsOf\(proposal\), wanted[,\s}]/g) ?? []).length === 2 && /const wanted = await wantedHashes\(proposal\);/.test(src);
+  const m3 = panel.replace(/, wanted(?=[,\s}])/g, '');
+  say(sendsW(panel), 'W414 (d): both confirm bodies carry the hashes of the wanted shown');
+  say(m3 !== panel && !sendsW(m3), 'MUTANT: a confirm body without the hashes is caught');
+}
 console.log(bad ? `account-chat-test: ${bad} FAILED` : 'account-chat-test: every arm holds');
 process.exit(bad ? 1 : 0);

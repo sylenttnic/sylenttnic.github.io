@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { WORDS } from './words';
-import { MAX_CHARS, canConfirm, chatOutcome, hasSwap, confirmOutcome, kindOf, kindsOf, shownWanted, needsPhoto, photoPreflight, photoOutcome, fillPhoto, markedRows, PER_FILE, PHOTO_TYPES, type ChatErrorKey, type Proposal, type Place, type PhotoError } from './chat-logic';
+import { MAX_CHARS, canConfirm, chatOutcome, hasSwap, confirmOutcome, kindOf, kindsOf, wantedHashes, shownWanted, needsPhoto, photoPreflight, photoOutcome, fillPhoto, markedRows, PER_FILE, PHOTO_TYPES, type ChatErrorKey, type Proposal, type Place, type PhotoError } from './chat-logic';
 
 // The chat panel (W311, rows 118 and 58; PLAN.md 9b steps 2 to 4). Rendered only inside the signed-in account page.
 // A message goes to the Worker's POST /change/chat with this tab's session; the Worker answers a list of the changes it
@@ -75,7 +75,8 @@ export default function ChatPanel({ onSignedOut }: { onSignedOut: () => void }) 
         ids.push(o.photo);
       }
       setBusy('confirming');
-      const r = await fetch(`${API}/change/confirm`, { method: 'POST', headers: { authorization: `Bearer ${s}`, 'content-type': 'application/json' }, body: JSON.stringify(ids.length ? { conversation, kinds: kindsOf(proposal), photos: Array.from(new Set(ids)) } : { conversation, kinds: kindsOf(proposal) }) });
+      const wanted = await wantedHashes(proposal);
+      const r = await fetch(`${API}/change/confirm`, { method: 'POST', headers: { authorization: `Bearer ${s}`, 'content-type': 'application/json' }, body: JSON.stringify(ids.length ? { conversation, kinds: kindsOf(proposal), wanted, photos: Array.from(new Set(ids)) } : { conversation, kinds: kindsOf(proposal), wanted }) });
       const o = confirmOutcome(r.status, await r.json().catch(() => null));
       if (o.kind === 'signed-out') { signedOut(); return; }
       if (o.kind === 'error') { setErr(o.key); return; }
