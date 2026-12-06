@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import Portal, { Btn, Notice, Field, inputCls } from '../Portal';
-import { api, date, dollars, errorWords, fill, param, W } from '../lib';
+import { api, date, dollars, errorWords, fill, param, useNamed, W } from '../lib';
 import { allRows } from '../lead/LeadClient';
 
 const K = W.close;
@@ -28,6 +28,7 @@ function Qr({ url }: { url: string }) {
 }
 
 function Close() {
+  const nm = useNamed();
   const leadId = Number(param('lead'));
   const [band, setBand] = useState<{ min_cents: number; max_cents: number } | null>(null);
   const [sale, setSale] = useState<Sale | null | undefined>(undefined);
@@ -118,7 +119,7 @@ function Close() {
         <>
           {sale.state === 'paid' ? (
             <div className="flex flex-col gap-1 rounded-lg border-l-4 border-[#2F6B3A] bg-[#EAF4EC] p-4" role="status" data-testid="paid">
-              <p className="text-xl font-bold text-[#1F4A27]">{K.paid_title}</p>
+              <p className="text-xl font-bold text-[#1F4A27]">{nm(K.paid_title)}</p>
               <p className="text-[#1F4A27]">{K.paid_body}</p>
             </div>
           ) : (

@@ -19,5 +19,5 @@ export function errorWords(e: unknown, table: Record<string, string> = {}): stri
 }
 
 export const pct = (rate: number) => `${(Math.round(rate * 10000) / 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}%`;
-export type Person = { id: number; email: string; name: string | null; role: string; status: string; created_at: string };
+export type Person = { id: number; email: string; name: string | null; first_name?: string | null; role: string; status: string; created_at: string };
 export const who = (p: { name?: string | null; email?: string | null } | undefined | null) => (p ? p.name || p.email || '' : '');

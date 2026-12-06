@@ -3,7 +3,7 @@
 // The portal's frame (W529): sign-in when there is no session, otherwise a slim header and a bottom tab bar reachable
 // by a thumb at 360 px. Every page renders inside it, so no page shows anything about a lead to a signed-out visitor.
 import { useEffect, useState, type ReactNode } from 'react';
-import { api, errorWords, useMe, W, type Me, ApiError } from './lib';
+import { api, errorWords, useMe, W, type Me, ApiError, MeContext } from './lib';
 import { REQ_WORDS } from './requests/words';
 
 export type Tab = 'home' | 'sweep' | 'leads' | 'numbers' | 'playbook' | 'requests';
@@ -79,7 +79,7 @@ export default function Portal({ tab, children }: { tab: Tab; children: (me: Me)
         {me === undefined && !failed ? <p role="status">{W.app.loading}</p> : null}
         {failed ? (<div className="flex flex-col gap-3"><Notice tone="error">{W.app.error_network}</Notice><Btn onClick={reload}>{W.app.retry}</Btn></div>) : null}
         {me === null ? <SignIn /> : null}
-        {me ? children(me) : null}
+        {me ? <MeContext.Provider value={me}>{children(me)}</MeContext.Provider> : null}
       </div>
       {me ? (
         <nav aria-label={W.app.nav_label} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white pb-[env(safe-area-inset-bottom)]">

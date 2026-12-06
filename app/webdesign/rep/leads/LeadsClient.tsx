@@ -4,7 +4,7 @@
 // filters and a name search, and the walk-in form for a business with no Google listing (POST /leads, then the claim).
 import { useEffect, useMemo, useState } from 'react';
 import Portal, { Btn, Notice, Field, inputCls } from '../Portal';
-import { api, date, datetime, errorWords, fill, W } from '../lib';
+import { api, date, datetime, errorWords, fill, useNamed, W } from '../lib';
 
 export type Row = { claim_id: number; id: number; name: string; phone: string | null; address: string | null; expires_at: string;
   build_state: string | null; preview_url: string | null; sale_state: string | null; follow_up_due: string | null; last_kind: string | null; last_at: string | null };
@@ -49,6 +49,7 @@ function AddWalkIn() {
 }
 
 function Leads() {
+  const nm = useNamed();
   const [rows, setRows] = useState<Row[] | null>(null);
   const [due, setDue] = useState<Due[]>([]);
   const [err, setErr] = useState<string | null>(null);
@@ -84,6 +85,7 @@ function Leads() {
   return (
     <section className="flex flex-col gap-5">
       <h1 className="text-2xl font-bold text-ink">{L.title}</h1>
+      <p>{nm(L.intro)}</p>
       {err ? (<div className="flex flex-col gap-2"><Notice tone="error">{err}</Notice><Btn onClick={load}>{W.app.retry}</Btn></div>) : null}
       {rows === null && !err ? <p role="status">{W.app.loading}</p> : null}
       {due.length ? (
@@ -109,7 +111,7 @@ function Leads() {
           </div>
           <Field id="q" label={L.search_label}><input id="q" type="search" className={inputCls} value={q} onChange={(e) => setQ(e.target.value)} /></Field>
           <p role="status" className="text-[15px] text-muted" data-testid="leads-count">{fill(L.count, { n: shown.length })}</p>
-          {rows.length === 0 ? <p>{L.empty}</p> : shown.length === 0 ? <p>{L.empty_filter}</p> : null}
+          {rows.length === 0 ? <p>{nm(L.empty)}</p> : shown.length === 0 ? <p>{L.empty_filter}</p> : null}
           <ul className="flex flex-col gap-2" data-testid="leads-list">
             {shown.map((r) => (
               <li key={r.claim_id}><a href={`/webdesign/rep/lead/?id=${r.id}`} className="flex min-h-[64px] flex-col justify-center rounded-lg border border-border bg-white px-4 py-2" data-testid="lead-row">

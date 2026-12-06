@@ -4,7 +4,7 @@
 // runs/contractor-portal/PLAN.md section 1). Every read and write goes to the reps Worker (reps.sylentt.com) with its
 // HttpOnly session cookie (same site as sylentt.com, SameSite=Lax), so these pages hold no token and no data of their
 // own; the service worker caches the page shell only (public/webdesign/rep/sw.js), never an answer from the Worker.
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { WORDS } from './words';
 
 export const API = 'https://reps.sylentt.com';
@@ -33,7 +33,27 @@ export async function api<T = any>(path: string, init: { method?: string; body?:
   return j as T;
 }
 
-export type Me = { id: number; email: string; name: string | null; role: string };
+export type Me = { id: number; email: string; name: string | null; first_name?: string | null; role: string };
+
+/* W547 (Nic's words in W547): his first name in the words he reads. The copywriter places {first_name} only in three shapes,
+   so a missing name is left out by one fixed rule and the line still reads well (never "Hi ,"):
+     "{first_name}, start here." -> "Start here."   "Nice work, {first_name}." -> "Nice work."   "Hi {first_name}," -> "Hi,"
+   The same rule as the reps Worker's src/first-name.js (sylentt-smb-site-generation); scripts/rep-name-test.mjs pins its cases. */
+export function withName(s: string, first: string | null | undefined): string {
+  const name = String(first ?? '').replace(/\s+/g, ' ').trim();
+  if (name) return s.split('{first_name}').join(name);
+  return s
+    .replace(/(^|[.!?]["')]?\s+|>)\{first_name\},\s*(\S)/gm, (_m, b: string, c: string) => b + c.toUpperCase())
+    .replace(/,\s*\{first_name\}/g, '')
+    .replace(/[ \t]*\{first_name\}/g, '');
+}
+export const firstNameOf = (me: Me | null | undefined) => String(me?.first_name || '').trim() || String(me?.name || '').trim().split(/\s+/)[0] || '';
+export const MeContext = createContext<Me | null>(null);
+/* The signed-in contractor's words with his name: N(W.signin.home_title). Read only inside <Portal>, which provides him. */
+export function useNamed() {
+  const me = useContext(MeContext);
+  return (s: string) => withName(s, firstNameOf(me));
+}
 
 /* The session, read once per page: undefined while loading, null when signed out. */
 export function useMe() {

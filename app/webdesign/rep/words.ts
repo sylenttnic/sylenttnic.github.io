@@ -37,14 +37,14 @@ export const WORDS = {
     "sent_body": "If that address has an account, a sign-in link is on its way. It works once, for 15 minutes.",
     "error_bad_email": "Enter a full email address, like name@example.com.",
     "error_too_many": "Too many tries. Wait a few minutes and try again.",
-    "home_title": "You're signed in",
+    "home_title": "Good to see you, {first_name}.",
     "home_body": "Sweep to find businesses near you, work them in Leads, and see your totals in Numbers. The Playbook has what to say and how the sale works.",
     "signed_in_as": "Signed in as {email}"
   },
   "sweep": {
     "meta_title": "Sweep | Sylentt Web Design",
     "title": "Sweep",
-    "intro": "Find businesses around where you're standing, easiest sales first.",
+    "intro": "{first_name}, find businesses around where you're standing, easiest sales first.",
     "location_why": "Your phone will ask for your location once. It's used only for this search and isn't stored.",
     "radius_label": "How far to look",
     "radius_options": {
@@ -93,6 +93,7 @@ export const WORDS = {
   "leads": {
     "meta_title": "Leads | Sylentt Web Design",
     "title": "Leads",
+    "intro": "{first_name}, these are the businesses you're working. Follow-ups due come first.",
     "filters_label": "Show",
     "filters": {
       "all": "All",
@@ -106,7 +107,7 @@ export const WORDS = {
     "follow_up_due": "Due {date}",
     "list_title": "Your leads",
     "count": "{n} leads",
-    "empty": "No leads yet. Run a sweep or add a business below.",
+    "empty": "No leads yet, {first_name}. Run a sweep or add a business below.",
     "empty_filter": "No leads match this filter.",
     "claim_until": "Yours until {date}",
     "status": {
@@ -180,7 +181,7 @@ export const WORDS = {
     "error_bad_due": "Pick a valid follow-up date."
   },
   "details": {
-    "meta_title": "Lead details | Sylentt",
+    "meta_title": "Lead details | Sylentt Web Design",
     "open": "Full details",
     "back": "Back to lead",
     "loading": "Loading...",
@@ -306,7 +307,7 @@ export const WORDS = {
     "photo_alt": "Photo {n}",
     "submit": "Build their site",
     "submitting": "Sending...",
-    "done_title": "Building now",
+    "done_title": "On its way, {first_name}.",
     "done_body": "It takes about 10 minutes. You'll get an email when it's ready or if it couldn't be built, and the lead card shows where it's at.",
     "errors": {
       "claim-first": "Claim this business first.",
@@ -349,7 +350,7 @@ export const WORDS = {
     "link_until": "The link works until {date}",
     "reissue": "Make a new link",
     "waiting": "Waiting for the owner to pay. This page updates by itself.",
-    "paid_title": "Paid",
+    "paid_title": "Paid. Nice work, {first_name}.",
     "paid_body": "Your commission is held until the 14-day refund window closes.",
     "confirm_title": "Confirm you met the owner",
     "confirm_body": "Tap once you've met the business owner in person. It's part of how the owner's account is opened. You only do this once.",
@@ -368,6 +369,7 @@ export const WORDS = {
   "numbers": {
     "meta_title": "My numbers | Sylentt Web Design",
     "title": "My numbers",
+    "intro": "{first_name}, here's everything you've done so far.",
     "period": "All time",
     "contacts": "Businesses contacted",
     "previews": "Previews built",

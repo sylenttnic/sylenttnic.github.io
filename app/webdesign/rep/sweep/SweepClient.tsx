@@ -5,7 +5,7 @@
 // cache cell). The plot is drawn here from distance and bearing: no map tiles, so no third party learns where he stands.
 import { useState } from 'react';
 import Portal, { Btn, Notice, Field, inputCls } from '../Portal';
-import { api, distBearing, directionsUrl, errorWords, fill, meters, W, ApiError } from '../lib';
+import { api, distBearing, directionsUrl, errorWords, fill, meters, useNamed, W, ApiError } from '../lib';
 
 type Lead = { id: number; name: string; address: string | null; phone: string | null; website: string | null; rating: number | null; reviews: number | null;
   lat: number | null; lng: number | null; ease_score: number | null; reasons: string[]; history: string | null; blocked: string | null; claim: 'yours' | 'taken' | null; claimable: boolean };
@@ -81,6 +81,7 @@ function Card({ l, from, onClaim }: { l: Lead; from: Point; onClaim: (id: number
 }
 
 function Sweep() {
+  const nm = useNamed();
   const [radius, setRadius] = useState<string>(DEFAULT_RADIUS);
   const [state, setState] = useState<'idle' | 'locating' | 'sweeping' | 'done'>('idle');
   const [err, setErr] = useState<string | null>(null);
@@ -114,7 +115,7 @@ function Sweep() {
   return (
     <section className="flex flex-col gap-4">
       <h1 className="text-2xl font-bold text-ink">{S.title}</h1>
-      <p>{S.intro}</p>
+      <p>{nm(S.intro)}</p>
       <Field id="radius" label={S.radius_label}>
         <select id="radius" value={radius} onChange={(e) => setRadius(e.target.value)} className={inputCls}>
           {RADII.map((r) => <option key={r} value={r}>{S.radius_options[r]}</option>)}

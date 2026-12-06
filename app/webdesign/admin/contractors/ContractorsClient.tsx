@@ -45,11 +45,37 @@ function RateBox({ p, rates, reload }: { p: Person; rates: Rates | undefined; re
   );
 }
 
+/* W547: the admin edits a contractor's full name and first name later. */
+function Names({ p, done }: { p: Person; done: (m: { tone: 'good' | 'error'; text: string }) => void }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState(p.name || ''); const [first, setFirst] = useState(p.first_name || '');
+  if (!open) return <Btn kind="secondary" className="self-start" onClick={() => { setName(p.name || ''); setFirst(p.first_name || ''); setOpen(true); }} data-testid={`edit-names-${p.id}`}>{C.edit_names}</Btn>;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) return done({ tone: 'error', text: C.error_full_name });
+    if (!first.trim()) return done({ tone: 'error', text: C.error_first_name });
+    try { await api(`/admin/users/${p.id}`, { body: { name: name.trim(), first_name: first.trim() } }); setOpen(false); done({ tone: 'good', text: C.names_saved }); }
+    catch (x) { done({ tone: 'error', text: errorWords(x, { 'name-required': C.error_full_name, 'first-name-required': C.error_first_name }) }); }
+  };
+  return (
+    <form onSubmit={save} className="flex flex-col gap-3" data-testid={`names-${p.id}`}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <Field id={`nm-${p.id}`} label={C.edit_full_name_label}><input id={`nm-${p.id}`} required value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
+        <Field id={`fn-${p.id}`} label={C.edit_first_name_label}><input id={`fn-${p.id}`} required value={first} onChange={(e) => setFirst(e.target.value)} className={inputCls} /></Field>
+      </div>
+      <div className="flex gap-2"><Btn type="submit">{C.edit_save}</Btn><Btn type="button" kind="secondary" onClick={() => setOpen(false)}>{C.edit_cancel}</Btn></div>
+    </form>
+  );
+}
+
 function Contractors() {
   const [people, setPeople] = useState<Person[] | null>(null);
   const [rates, setRates] = useState<Record<number, Rates>>({});
   const [err, setErr] = useState<string | null>(null);
   const [email, setEmail] = useState(''); const [name, setName] = useState('');
+  /* W547: the first name the portal calls him: filled from the full name's first word until the admin edits it. */
+  const [first, setFirst] = useState(''); const [firstEdited, setFirstEdited] = useState(false);
+  const shownFirst = firstEdited ? first : name.trim().split(/\s+/)[0] || '';
   const [msg, setMsg] = useState<{ tone: 'good' | 'error'; text: string } | null>(null);
   const [rowMsg, setRowMsg] = useState<Record<number, { tone: 'good' | 'error'; text: string }>>({});
   const load = useCallback(async () => {
@@ -65,8 +91,10 @@ function Contractors() {
   useEffect(() => { load(); }, [load]);
   const invite = async (e: React.FormEvent) => {
     e.preventDefault(); setMsg(null);
-    try { await api('/admin/users', { body: { email, name, role: 'contractor' } }); setMsg({ tone: 'good', text: fill(C.invited, { email }) }); setEmail(''); setName(''); load(); }
-    catch (x) { setMsg({ tone: 'error', text: errorWords(x, { exists: C.error_exists, 'bad-email': C.error_bad_email }) }); }
+    if (!name.trim()) { setMsg({ tone: 'error', text: C.error_full_name }); return; }
+    if (!shownFirst.trim()) { setMsg({ tone: 'error', text: C.error_first_name }); return; }
+    try { await api('/admin/users', { body: { email, name: name.trim(), first_name: shownFirst.trim(), role: 'contractor' } }); setMsg({ tone: 'good', text: fill(C.invited, { email }) }); setEmail(''); setName(''); setFirst(''); setFirstEdited(false); load(); }
+    catch (x) { setMsg({ tone: 'error', text: errorWords(x, { exists: C.error_exists, 'bad-email': C.error_bad_email, 'name-required': C.error_full_name, 'first-name-required': C.error_first_name }) }); }
   };
   const act = async (p: Person, sub: 'suspend' | 'reinstate' | 'invite') => {
     if (sub === 'suspend' && !window.confirm(fill(C.suspend_confirm, { name: p.name || p.email }))) return;
@@ -84,7 +112,8 @@ function Contractors() {
           <H2>{C.invite_title}</H2>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Field id="inv-email" label={C.email_label}><input id="inv-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} /></Field>
-            <Field id="inv-name" label={C.name_label}><input id="inv-name" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
+            <Field id="inv-name" label={C.full_name_label} help={C.full_name_help}><input id="inv-name" required autoComplete="off" aria-describedby="inv-name-help" value={name} onChange={(e) => setName(e.target.value)} className={inputCls} /></Field>
+            <Field id="inv-first" label={C.first_name_label} help={C.first_name_help}><input id="inv-first" required autoComplete="off" aria-describedby="inv-first-help" value={shownFirst} onChange={(e) => { setFirst(e.target.value); setFirstEdited(true); }} className={inputCls} /></Field>
           </div>
           <Btn type="submit" className="self-start">{C.invite_submit}</Btn>
           {msg ? <Notice tone={msg.tone}>{msg.text}</Notice> : null}
@@ -105,6 +134,7 @@ function Contractors() {
                   {p.status === 'active' ? <Btn kind="secondary" onClick={() => act(p, 'suspend')} data-testid={`suspend-${p.id}`}>{C.suspend}</Btn> : <Btn kind="secondary" onClick={() => act(p, 'reinstate')} data-testid={`reinstate-${p.id}`}>{C.reinstate}</Btn>}
                   {p.status === 'active' ? <Btn kind="secondary" onClick={() => act(p, 'invite')}>{C.resend}</Btn> : null}
                 </div>
+                <Names p={p} done={(m) => { setRowMsg((x) => ({ ...x, [p.id]: m })); if (m.tone === 'good') load(); }} />
                 {rowMsg[p.id] ? <Notice tone={rowMsg[p.id].tone}>{rowMsg[p.id].text}</Notice> : null}
                 <div className="border-t border-border pt-3"><h3 className="mb-1 font-bold text-ink">{C.rate_title}</h3><RateBox p={p} rates={rates[p.id]} reload={load} /></div>
               </>

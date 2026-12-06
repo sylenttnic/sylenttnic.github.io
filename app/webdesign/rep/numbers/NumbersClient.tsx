@@ -8,7 +8,7 @@
 // figures are final at once and the celebration is a still burst. The fireworks module loads only when there is one.
 import { useEffect, useRef, useState } from 'react';
 import Portal, { Btn, Notice } from '../Portal';
-import { api, datetime, dollars, errorWords, fill, W } from '../lib';
+import { api, datetime, dollars, errorWords, fill, useNamed, W } from '../lib';
 
 const N = W.numbers;
 type Nums = { contacts: number; previews: number; sales_paid: number; fees_cents: number; commission: Record<'held' | 'payable' | 'paid', { cents: number; n: number }> };
@@ -88,6 +88,7 @@ function Celebration({ sales, onClose }: { sales: Cel[]; onClose: () => void }) 
 }
 
 function Numbers() {
+  const nm = useNamed();
   const [n, setN] = useState<Nums | null>(null);
   const [due, setDue] = useState<Due[]>([]);
   const [cel, setCel] = useState<Cel[]>([]);
@@ -124,6 +125,7 @@ function Numbers() {
 .rep-cel{animation:rep-in .3s ease-out}
 @media (prefers-reduced-motion: reduce){.rep-pop,.rep-cel{animation:none}}`}</style>
       <h1 className="text-2xl font-bold text-ink">{N.title}</h1>
+      <p>{nm(N.intro)}</p>
       {err ? (<div className="flex flex-col gap-2"><Notice tone="error">{err}</Notice><Btn onClick={load}>{W.app.retry}</Btn></div>) : null}
       {!n && !err ? <p role="status">{W.app.loading}</p> : null}
       {cel.length ? <Celebration sales={cel} onClose={() => setCel([])} /> : null}

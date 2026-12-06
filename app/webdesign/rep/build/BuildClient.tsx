@@ -5,7 +5,7 @@
 // "the owner said yes" box is ticked (POST /uploads?owner_consent=1); the Worker strips the photo's metadata.
 import { useEffect, useState } from 'react';
 import Portal, { Btn, Notice, Field, inputCls } from '../Portal';
-import { api, errorWords, fill, param, W, ApiError } from '../lib';
+import { api, errorWords, fill, param, useNamed, W, ApiError } from '../lib';
 
 const B = W.build;
 const FIELDS = ['trade', 'city', 'state', 'phone', 'address', 'service_area', 'about', 'hours', 'since', 'services'] as const;
@@ -124,6 +124,7 @@ function WalkInForm({ lead, onDone }: { lead: Lead; onDone: () => void }) {
 }
 
 function Build() {
+  const nm = useNamed();
   const id = Number(param('lead'));
   const [lead, setLead] = useState<Lead | null | undefined>(undefined);
   const [done, setDone] = useState(false);
@@ -143,7 +144,7 @@ function Build() {
       {lead === undefined && !err ? <p role="status">{W.app.loading}</p> : null}
       {done ? (
         <div className="flex flex-col gap-2" data-testid="build-done">
-          <Notice tone="good">{B.done_title}</Notice>
+          <Notice tone="good">{nm(B.done_title)}</Notice>
           <p>{B.done_body}</p>
           <a href={`/webdesign/rep/lead/?id=${id}`} className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-ink px-4 font-semibold text-white">{W.app.back}</a>
         </div>
