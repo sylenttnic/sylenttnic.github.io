@@ -1,4 +1,4 @@
-// The page's words (copywriter, row 58 (d); decision-critic checked); W296 sign-in words: runs/client-launch/copy/W296-signin-words.md in sylentt-smb-site-generation; W333 redirect link: runs/client-launch/copy/W333-signin-redirect-words.md; W543 notme_done and confirm_failed bodies, true for a cold and a contractor-sold customer alike: runs/contractor-portal/copy/W543-words.json. Edit through the copywriter, never inline.
+// The page's words (copywriter, row 58 (d); decision-critic checked); W296 sign-in words: runs/client-launch/copy/W296-signin-words.md in sylentt-smb-site-generation; W333 redirect link: runs/client-launch/copy/W333-signin-redirect-words.md; W543 notme_done and confirm_failed bodies, true for a cold and a contractor-sold customer alike: runs/contractor-portal/copy/W543-words.json; W557 notme_live and notme_ended: runs/contractor-portal/copy/W557-notme-words.json. Edit through the copywriter, never inline.
 export const WORDS = {
   "arrived": {
     "title": "One click left, in your business's own inbox",
@@ -54,6 +54,14 @@ export const WORDS = {
   "notme_failed": {
     "title": "We could not cancel from this link",
     "body": "The link may have expired or been used already. To cancel, write to support@sylentt.com and say which business it is."
+  },
+  "notme_live": {
+    "title": "Your site is already live",
+    "body": "Your site is already live, so this link did not cancel anything. Nic is told that you clicked it. If something is wrong, reply to the email this link came in."
+  },
+  "notme_ended": {
+    "title": "Your plan has already ended",
+    "body": "Your plan has already ended, so there was nothing for this link to cancel. If something is wrong, reply to the email this link came in."
   },
   "no_preview": {
     "title": "Which business is this for?",
