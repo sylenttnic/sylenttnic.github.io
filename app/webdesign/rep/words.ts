@@ -2,6 +2,7 @@
 // runs/contractor-portal/copy/W529-portal-words.json in sylentt-smb-site-generation (brief: W529-portal-words-brief.md beside it).
 // W548's words (details.*) are verbatim from runs/contractor-portal/copy/W548-lead-page-words.json.
 // W532's words (nav.playbook, signin.home_body, playbook.*) are verbatim from runs/contractor-portal/copy/W532-playbook-words.json.
+// W549's words (numbers.empty_*, numbers.celebrate_*) are verbatim from runs/contractor-portal/copy/W549-numbers-words.json.
 // W545: the JSON files' "_source" notes are not copied here, because this object is served to the contractor's browser
 // and a contractor reads nothing about the backend. Edit through the copywriter, never inline. These pages carry no customer-facing words: the owner only sees Stripe's
 // Checkout, whose words are worker-reps/copy/checkout.json (decision-critic reviewed).
@@ -380,7 +381,15 @@ export const WORDS = {
     "paid": "Paid",
     "paid_help": "Nic has recorded this as paid to you.",
     "follow_ups_title": "Follow-ups due",
-    "follow_ups_empty": "No follow-ups due."
+    "follow_ups_empty": "No follow-ups due.",
+    "empty_all": "Nothing here yet. Run a sweep to find your first businesses.",
+    "empty_sales": "No paid sales yet. Keep working your leads, and your first one shows up here.",
+    "empty_commission": "Commission comes from paid sales, so it shows here after your first one.",
+    "celebrate_title": "You made a sale!",
+    "celebrate_one": "{business} paid. Your commission is held until the 14-day refund window closes.",
+    "celebrate_many": "{count} new sales paid: {businesses}. Your commission on each is held until its 14-day refund window closes.",
+    "celebrate_close": "See my numbers",
+    "celebrate_label": "New sale celebration"
   },
   "playbook": {
     "meta_title": "Playbook | Sylentt Web Design",

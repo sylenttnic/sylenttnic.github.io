@@ -39,7 +39,7 @@ export function serve(dir) {
 
 /* ---- the fake Worker: two contractors, a world of leads, claims, activities, builds, sales ---- */
 export function fakeWorker() {
-  const st = { leads: [], claims: [], acts: [], builds: [], sales: [], uploads: [], nid: 100, logins: [], sweeps: [] };
+  const st = { leads: [], claims: [], acts: [], builds: [], sales: [], uploads: [], nid: 100, logins: [], sweeps: [], seen: new Set() };
   const users = { 'cookie-a': { id: 1, email: 'a@test.example', name: 'A', role: 'contractor' }, 'cookie-b': { id: 2, email: 'b@test.example', name: 'B', role: 'contractor' } };
   const id = () => ++st.nid;
   const now = () => new Date().toISOString();
@@ -113,6 +113,10 @@ export function fakeWorker() {
     if (p === '/sales') return send(200, { rows: st.sales.filter((x) => x.user_id === user.id).reverse(), next: null });
     if ((r = p.match(/^\/sales\/(\d+)\/confirm-owner$/))) { const s = st.sales.find((x) => x.id === +r[1] && x.user_id === user.id); if (!s) return send(404, { error: 'not-found' }); s.owner_confirmed_at = now(); return send(200, { ok: true, owner_confirmed_at: s.owner_confirmed_at }); }
     if ((r = p.match(/^\/sales\/(\d+)$/))) { const s = st.sales.find((x) => x.id === +r[1] && x.user_id === user.id); return s ? send(200, { sale: s }) : send(404, { error: 'not-found' }); }
+    /* W549: the celebration list and its server-side seen mark, per contractor and per sale (paid only). */
+    if (p === '/celebrations' && m === 'GET') return send(200, { sales: st.sales.filter((s) => s.user_id === user.id && s.state === 'paid' && !st.seen.has(`${user.id}:${s.id}`)).reverse()
+      .map((s) => ({ id: s.id, business: st.leads.find((l) => l.id === s.lead_id)?.name ?? null, kind: s.kind, fee_cents: s.build_fee_cents, paid_at: now() })) });
+    if (p === '/celebrations/seen' && m === 'POST') { let marked = 0; for (const sid of body().sale_ids || []) { const s = st.sales.find((x) => x.id === sid && x.user_id === user.id && x.state === 'paid'); if (s && !st.seen.has(`${user.id}:${s.id}`)) { st.seen.add(`${user.id}:${s.id}`); marked++; } } return send(200, { ok: true, marked }); }
     if (p === '/numbers') {
       const paid = st.sales.filter((s) => s.user_id === user.id && s.state === 'paid');
       return send(200, { numbers: { contacts: new Set(st.acts.filter((a) => a.user_id === user.id).map((a) => a.lead_id)).size, builds: 0, previews: st.builds.filter((b) => b.user_id === user.id && b.state === 'ready').length, sales_paid: paid.length, sales_pending: 0, fees_cents: paid.reduce((t, s) => t + s.build_fee_cents, 0),
