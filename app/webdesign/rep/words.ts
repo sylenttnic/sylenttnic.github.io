@@ -3,6 +3,7 @@
 // W548's words (details.*) are verbatim from runs/contractor-portal/copy/W548-lead-page-words.json.
 // W532's words (nav.playbook, signin.home_body, playbook.*) are verbatim from runs/contractor-portal/copy/W532-playbook-words.json.
 // W549's words (numbers.empty_*, numbers.celebrate_*) are verbatim from runs/contractor-portal/copy/W549-numbers-words.json.
+// W561's words (whats_new.*) are verbatim from runs/contractor-portal/copy/W561-whats-new-words.json.
 // W545: the JSON files' "_source" notes are not copied here, because this object is served to the contractor's browser
 // and a contractor reads nothing about the backend. Edit through the copywriter, never inline. These pages carry no customer-facing words: the owner only sees Stripe's
 // Checkout, whose words are worker-reps/copy/checkout.json (decision-critic reviewed).
@@ -406,5 +407,13 @@ export const WORDS = {
     "version_line": "You're reading {version}, updated {date}.",
     "open_all": "Show all answers",
     "close_all": "Hide all answers"
+  },
+  "whats_new": {
+    "tab_new_sr": ", new",
+    "new_label": "New",
+    "home_title": "What's new",
+    "home_intro": "Changes to the portal in the last 60 days, newest first.",
+    "home_empty": "Nothing new in the last 60 days.",
+    "home_link": "See it"
   }
 } as const;

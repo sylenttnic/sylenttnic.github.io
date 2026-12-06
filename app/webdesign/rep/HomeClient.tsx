@@ -1,7 +1,32 @@
 'use client';
 
-import Portal from './Portal';
+import Portal, { useWhatsNew } from './Portal';
 import { W, fill, withName, firstNameOf } from './lib';
+
+/* W561: the last 60 days of changes, newest first, each linking to its tab and section */
+const TAB_PATH: Record<string, string> = { sweep: 'sweep/', leads: 'leads/', numbers: 'numbers/', playbook: 'playbook/', home: '' };
+function WhatsNewList() {
+  const wn = useWhatsNew();
+  if (!wn) return null;
+  const list = [...wn.recent].sort((a, b) => b.shipped_on.localeCompare(a.shipped_on));
+  return (
+    <section className="mt-2 flex flex-col gap-2" aria-labelledby="wn-title" data-testid="whats-new">
+      <h2 id="wn-title" className="text-xl font-bold text-ink">{W.whats_new.home_title}</h2>
+      {list.length ? <p className="text-[15px]">{W.whats_new.home_intro}</p> : <p data-testid="whats-new-empty">{W.whats_new.home_empty}</p>}
+      {list.length ? (
+        <ul className="flex flex-col gap-3">
+          {list.map((e) => (
+            <li key={e.id} className="rounded-lg border border-border bg-white p-3">
+              <p id={`wn-${e.id}`} className="font-semibold text-ink">{e.title}</p>
+              <p className="text-[15px]">{e.body}</p>
+              <a href={`/webdesign/rep/${TAB_PATH[e.tab] ?? ''}${e.section ? `#${e.section}` : ''}`} aria-describedby={`wn-${e.id}`} className="inline-flex min-h-[44px] items-center font-semibold text-ink underline underline-offset-4">{W.whats_new.home_link}</a>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
 
 export default function HomeClient() {
   return (
@@ -16,6 +41,7 @@ export default function HomeClient() {
               <li key={k}><a href={`/webdesign/rep/${k}/`} className="flex min-h-[56px] items-center rounded-lg border-2 border-ink bg-white px-4 text-lg font-semibold text-ink">{label}</a></li>
             ))}
           </ul>
+          <WhatsNewList />
         </section>
       )}
     </Portal>

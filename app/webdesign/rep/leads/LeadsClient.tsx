@@ -36,7 +36,7 @@ function AddWalkIn() {
     } catch (x) { setErr(errorWords(x, { 'bad-name': L.add_error_name })); setBusy(false); }
   };
   return (
-    <form onSubmit={add} className="flex flex-col gap-3 rounded-lg border border-border bg-white p-4" data-testid="add-walkin">
+    <form onSubmit={add} id="add-walkin" className="flex flex-col gap-3 rounded-lg border border-border bg-white p-4" data-testid="add-walkin">
       <h2 className="text-xl font-bold text-ink">{L.add_title}</h2>
       <p className="text-[15px]">{L.add_body}</p>
       <Field id="add-name" label={L.add_name}><input id="add-name" className={inputCls} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="organization" /></Field>

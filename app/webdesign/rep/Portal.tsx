@@ -2,7 +2,7 @@
 
 // The portal's frame (W529): sign-in when there is no session, otherwise a slim header and a bottom tab bar reachable
 // by a thumb at 360 px. Every page renders inside it, so no page shows anything about a lead to a signed-out visitor.
-import { useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, errorWords, useMe, W, type Me, ApiError, MeContext, withName, firstNameOf } from './lib';
 import { REQ_WORDS } from './requests/words';
 
@@ -63,14 +63,70 @@ const TABS: { tab: Exclude<Tab, 'home'>; href: string; label: string }[] = [
   { tab: 'requests', href: '/webdesign/rep/requests/', label: REQ_WORDS.nav },
 ];
 
+/* W561 (triage 2026-12-06 T17; runs/contractor-portal/research/whats-new.md): what's new. The page reads GET /whats-new once;
+   a tab with something this contractor has not seen carries a dot (never a count) and "new" in its accessible name. Opening
+   such a tab posts /whats-new/seen once, and the sections it changed are marked on this visit only ("New", a left bar, a tint
+   that fades). Nothing scrolls, nothing pops up. The Worker keys "seen" by the signed-in contractor, so another's dot stays. */
+export type WhatsNewEntry = { id: string; shipped_on: string; tab: string; section: string | null; title: string; body: string };
+export type WhatsNew = { tabs: Record<string, boolean>; unseen: WhatsNewEntry[]; recent: WhatsNewEntry[] };
+export const WhatsNewContext = createContext<WhatsNew | null>(null);
+export const useWhatsNew = () => useContext(WhatsNewContext);
+const WN_CSS = `
+.wn-dot{position:absolute;top:6px;right:calc(50% - 2.4em);width:10px;height:10px;border-radius:9999px;background:#C62828;box-shadow:0 0 0 2px #fff,0 0 0 5px rgba(198,40,40,.22);animation:wn-pulse 1.4s ease-out 0s 3}
+@keyframes wn-pulse{0%{box-shadow:0 0 0 2px #fff,0 0 0 2px rgba(198,40,40,.55)}100%{box-shadow:0 0 0 2px #fff,0 0 0 12px rgba(198,40,40,0)}}
+.wn-new{border-left:4px solid #C62828;padding-left:10px;animation:wn-tint 3s ease-out 1 both}
+@keyframes wn-tint{from{background-color:#FDECEA}to{background-color:transparent}}
+.wn-label{display:inline-block;margin-right:.5em;padding:0 .4em;border-radius:4px;background:#C62828;color:#fff;font-size:.75em;font-weight:700;vertical-align:middle}
+@media (prefers-reduced-motion: reduce){.wn-dot{animation:none}.wn-new{animation:none;background-color:#FDECEA}}
+`;
+function markSections(entries: WhatsNewEntry[]) {
+  const left = new Set(entries.filter((e) => e.section).map((e) => e.section as string));
+  if (!left.size) return;
+  const mark = () => {
+    for (const id of Array.from(left)) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      left.delete(id);
+      if (el.querySelector('[data-wn-label]')) continue;
+      el.classList.add('wn-new');
+      const tag = document.createElement('span');
+      tag.className = 'wn-label'; tag.setAttribute('data-wn-label', ''); tag.textContent = W.whats_new.new_label;
+      el.prepend(tag);
+    }
+    return left.size === 0;
+  };
+  if (mark()) return;
+  /* the page's sections arrive with its data: watch for them for at most 15 seconds */
+  const obs = new MutationObserver(() => { if (mark()) obs.disconnect(); });
+  obs.observe(document.body, { childList: true, subtree: true });
+  setTimeout(() => obs.disconnect(), 15000);
+}
+
 export default function Portal({ tab, children }: { tab: Tab; children: (me: Me) => ReactNode }) {
   const { me, failed, reload } = useMe();
   useEffect(() => {
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('/webdesign/rep/sw.js', { scope: '/webdesign/rep/' }).catch(() => {});
   }, []);
+  const [wn, setWn] = useState<WhatsNew | null>(null);
+  const wnDone = useRef(false);
+  useEffect(() => {
+    if (!me || wnDone.current) return;
+    wnDone.current = true;
+    (async () => {
+      try {
+        const j = await api<WhatsNew>('/whats-new');
+        setWn(j);
+        if (tab !== 'home' && j.tabs[tab]) {
+          markSections(j.unseen.filter((e) => e.tab === tab));
+          await api('/whats-new/seen', { body: { tab } }).catch(() => { /* the next visit tries again */ });
+        }
+      } catch { /* what's new is never in the way of the page */ }
+    })();
+  }, [me, tab]);
   const signOut = async () => { try { await api('/auth/logout', { method: 'POST' }); } catch (e) { if (!(e instanceof ApiError)) throw e; } window.location.href = '/webdesign/rep/'; };
   return (
     <div className="mx-auto flex min-h-screen max-w-xl flex-col bg-paper text-[17px] leading-relaxed text-[#2b2620]">
+      <style>{WN_CSS}</style>
       <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
         {/* W558: the title shortens (ellipsis) so Sign out never wraps */}
         <a href="/webdesign/rep/" className="min-w-0 flex-1 font-bold text-ink min-h-[44px] inline-flex items-center"><span className="truncate">{W.app.name}</span></a>
@@ -86,7 +142,7 @@ export default function Portal({ tab, children }: { tab: Tab; children: (me: Me)
         {me === undefined && !failed ? <p role="status">{W.app.loading}</p> : null}
         {failed ? (<div className="flex flex-col gap-3"><Notice tone="error">{W.app.error_network}</Notice><Btn onClick={reload}>{W.app.retry}</Btn></div>) : null}
         {me === null ? <SignIn /> : null}
-        {me ? <MeContext.Provider value={me}>{children(me)}</MeContext.Provider> : null}
+        {me ? <MeContext.Provider value={me}><WhatsNewContext.Provider value={wn}>{children(me)}</WhatsNewContext.Provider></MeContext.Provider> : null}
       </div>
       {me ? (
         <nav aria-label={W.app.nav_label} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white pb-[env(safe-area-inset-bottom)]">
@@ -95,7 +151,7 @@ export default function Portal({ tab, children }: { tab: Tab; children: (me: Me)
             {TABS.map((t) => (
               <li key={t.tab} className="min-w-0">
                 <a href={t.href} aria-current={tab === t.tab ? 'page' : undefined}
-                  className={`flex min-h-[56px] items-center justify-center px-0.5 text-[clamp(12px,3.6vw,16px)] font-semibold ${tab === t.tab ? 'text-ink border-t-4 border-primary' : 'text-[#4a4f55] border-t-4 border-transparent'}`}><span className="whitespace-nowrap" data-tab-label>{t.label}</span></a>
+                  className={`relative flex min-h-[56px] items-center justify-center px-0.5 text-[clamp(12px,3.6vw,16px)] font-semibold ${tab === t.tab ? 'text-ink border-t-4 border-primary' : 'text-[#4a4f55] border-t-4 border-transparent'}`}><span className="whitespace-nowrap" data-tab-label>{t.label}</span>{wn?.tabs[t.tab] && t.tab !== tab ? <><span className="wn-dot" aria-hidden="true" data-testid={`wn-dot-${t.tab}`} /><span className="sr-only">{W.whats_new.tab_new_sr}</span></> : null}</a>
               </li>
             ))}
           </ul>

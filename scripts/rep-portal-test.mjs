@@ -39,7 +39,7 @@ export function serve(dir) {
 
 /* ---- the fake Worker: two contractors, a world of leads, claims, activities, builds, sales ---- */
 export function fakeWorker() {
-  const st = { leads: [], claims: [], acts: [], builds: [], sales: [], uploads: [], nid: 100, logins: [], sweeps: [], seen: new Set() };
+  const st = { leads: [], claims: [], acts: [], builds: [], sales: [], uploads: [], nid: 100, logins: [], sweeps: [], seen: new Set(), wn: [], wnSeen: new Set(), wnPosts: [] };
   const users = { 'cookie-a': { id: 1, email: 'a@test.example', name: 'A', role: 'contractor' }, 'cookie-b': { id: 2, email: 'b@test.example', name: 'B', role: 'contractor' } };
   const id = () => ++st.nid;
   const now = () => new Date().toISOString();
@@ -62,6 +62,9 @@ export function fakeWorker() {
     const body = () => { try { return JSON.parse(req.postData() || '{}'); } catch { return {}; } };
     const mineLead = (l) => l && (l.created_by === user.id || st.claims.some((c) => c.lead_id === l.id && c.user_id === user.id));
     if (p === '/me') return send(200, { user });
+    /* W561: what's new, seen kept per user as the Worker keeps it */
+    if (p === '/whats-new' && m === 'GET') { const un = st.wn.filter((e) => !st.wnSeen.has(`${user.id}:${e.id}`)); const tabs = {}; un.forEach((e) => { tabs[e.tab] = true; }); return send(200, { tabs, unseen: un.filter((e) => e.section), recent: st.wn }); }
+    if (p === '/whats-new/seen' && m === 'POST') { const b = body(); st.wnPosts.push([user.id, b.tab]); const mk = st.wn.filter((e) => e.tab === b.tab && !st.wnSeen.has(`${user.id}:${e.id}`)); mk.forEach((e) => st.wnSeen.add(`${user.id}:${e.id}`)); return send(200, { ok: true, marked: mk.length }); }
     if (p === '/auth/logout') return send(200, { ok: true });
     if (p === '/sweep') {
       const out = sweepLeads.map((s) => {
@@ -134,8 +137,8 @@ async function main() {
   if (!base) { const out = path.join(ROOT, 'out'); if (!fs.existsSync(out)) { console.error('no out/: run npm run build'); process.exit(2); } server = await serve(out); base = server.base; }
   const browser = await chromium.launch();
   const fake = fakeWorker();
-  const ctx = async (cookie) => {
-    const c = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, geolocation: { latitude: 41.2230, longitude: -111.9738 }, permissions: ['geolocation'], serviceWorkers: 'block' });
+  const ctx = async (cookie, extra = {}) => {
+    const c = await browser.newContext({ ...extra, viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, geolocation: { latitude: 41.2230, longitude: -111.9738 }, permissions: ['geolocation'], serviceWorkers: 'block' });
     if (cookie) await c.addCookies([{ name: 'sid', value: cookie, domain: 'reps.sylentt.com', path: '/', secure: true, sameSite: 'None' }]);   /* the local server is another site; sylentt.com and reps.sylentt.com are one site, where the Worker's Lax cookie goes */
     await c.route('https://reps.sylentt.com/**', fake.handle);
     await c.route(/googletagmanager|google-analytics|facebook/, (r) => r.fulfill({ status: 204 }));
@@ -282,6 +285,77 @@ async function main() {
   await pa.setViewportSize({ width: 360, height: 780 });
   await pa.addStyleTag({ content: '[data-testid="tabbar"]{display:flex!important}[data-testid="tabbar"] li{flex:1 1 0%}[data-testid="tabbar"] a{font-size:16px!important}[data-tab-label]{white-space:normal!important}[data-testid="signout"]{white-space:normal!important}' });
   say(!frameOk(await frame()), 'frame mutant (the old styles) caught at 360px');
+  /* 6. W561: what's new. One entry on Leads with a section; A's dot clears when A opens Leads, B's stays */
+  fake.st.wn = [{ id: 't-wn', shipped_on: new Date().toISOString().slice(0, 10), tab: 'leads', section: 'add-walkin', title: 'Add a walk-in', body: 'Add a business you walked into.' }];
+  const dotInfo = (page) => page.evaluate(() => {
+    const dots = [...document.querySelectorAll('.wn-dot')].map((d) => d.getAttribute('data-testid'));
+    const d = document.querySelector('.wn-dot');
+    if (!d) return { dots };
+    const cs = getComputedStyle(d);
+    const lum = (rgb) => { const [r, g, b] = rgb.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const bar = getComputedStyle(d.closest('nav')).backgroundColor;
+    const [L1, L2] = [lum(cs.backgroundColor), lum(bar)].sort((a, b) => b - a);
+    const its = cs.animationIterationCount === 'infinite' ? Infinity : parseFloat(cs.animationIterationCount || '1');
+    const total = cs.animationName === 'none' ? 0 : parseFloat(cs.animationDuration) * its + parseFloat(cs.animationDelay || '0');
+    const link = d.closest('a');
+    return { dots, contrast: (L1 + 0.05) / (L2 + 0.05), anim: cs.animationName, total, name: link.textContent.replace(/\s+/g, ' ').trim() };
+  });
+  const dotOk = (i) => i.dots.length === 1 && i.dots[0] === 'wn-dot-leads' && i.contrast >= 3 && i.total <= 5 && /new/.test(i.name);
+  const A1 = await ctx('cookie-a'); const a1 = await A1.newPage();
+  await a1.goto(`${base}/webdesign/rep/numbers/`); await a1.locator('.wn-dot').waitFor();
+  const i1 = await dotInfo(a1);
+  say(dotOk(i1), `whats-new: A sees the dot on Leads only (${i1.dots.join()}), contrast ${i1.contrast?.toFixed(2)}:1, pulse ${i1.total}s, name "${i1.name}"`);
+  await shot(a1, 'w561-dot-360');
+  await A1.close();
+  const RM = await ctx('cookie-a', { reducedMotion: 'reduce' }); const rm = await RM.newPage();
+  await rm.goto(`${base}/webdesign/rep/numbers/`); await rm.locator('.wn-dot').waitFor();
+  say((await dotInfo(rm)).anim === 'none', 'whats-new: reduced motion, the dot does not pulse');
+  await RM.close();
+  /* mutants: an endless pulse and a low-contrast dot fail the judge */
+  const MX = await ctx('cookie-a'); const mx = await MX.newPage();
+  await mx.goto(`${base}/webdesign/rep/numbers/`); await mx.locator('.wn-dot').waitFor();
+  await mx.addStyleTag({ content: '.wn-dot{animation-iteration-count:infinite!important}' });
+  say(!dotOk(await dotInfo(mx)), 'whats-new mutant: an endless pulse caught');
+  await mx.addStyleTag({ content: '.wn-dot{animation-iteration-count:3!important;background:#f4d6d6!important}' });
+  say(!dotOk(await dotInfo(mx)), 'whats-new mutant: a low-contrast dot caught');
+  await MX.close();
+  /* mutant: the page not posting seen (the POST swallowed): the dot comes back */
+  const MP = await ctx('cookie-a'); await MP.route('https://reps.sylentt.com/whats-new/seen', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}', headers: { 'access-control-allow-origin': base, 'access-control-allow-credentials': 'true' } }));
+  const mp = await MP.newPage(); await mp.goto(`${base}/webdesign/rep/leads/`); await mp.waitForLoadState('networkidle');
+  await mp.goto(`${base}/webdesign/rep/numbers/`); await mp.waitForLoadState('networkidle');
+  say((await mp.locator('.wn-dot').count()) === 1, 'whats-new mutant: no seen posted, the dot returns (the reload arm below would fail)');
+  await MP.close();
+  /* A opens Leads: the section is marked once, seen is posted, and the dot and label are gone after */
+  const A2 = await ctx('cookie-a'); const a2 = await A2.newPage();
+  await a2.goto(`${base}/webdesign/rep/leads/`); await a2.locator('#add-walkin [data-wn-label]').waitFor({ timeout: 8000 }).catch(() => {});
+  const marked = await a2.locator('#add-walkin [data-wn-label]').count();
+  await shot(a2, 'w561-section-360');
+  await a2.waitForLoadState('networkidle');
+  say(marked === 1 && fake.st.wnPosts.some(([u, t]) => u === 1 && t === 'leads'), 'whats-new: A opens Leads, the section shows "New" once and seen is posted');
+  await a2.reload(); await a2.waitForLoadState('networkidle');
+  await a2.goto(`${base}/webdesign/rep/numbers/`); await a2.waitForLoadState('networkidle');
+  say((await a2.locator('.wn-dot').count()) === 0, 'whats-new: after A opened Leads, no dot for A');
+  await a2.goto(`${base}/webdesign/rep/leads/`); await a2.waitForLoadState('networkidle');
+  say((await a2.locator('[data-wn-label]').count()) === 0, 'whats-new: and no label on the second visit');
+  await A2.close();
+  const A3 = await ctx('cookie-a'); const a3 = await A3.newPage();
+  await a3.goto(`${base}/webdesign/rep/numbers/`); await a3.waitForLoadState('networkidle');
+  say((await a3.locator('.wn-dot').count()) === 0, 'whats-new: A on a second device sees no dot (seen is kept by the server, not the browser)');
+  await A3.close();
+  const B2 = await ctx('cookie-b'); const b2 = await B2.newPage();
+  await b2.goto(`${base}/webdesign/rep/numbers/`); await b2.locator('.wn-dot').waitFor({ timeout: 8000 }).catch(() => {});
+  say((await b2.locator('.wn-dot-leads, [data-testid="wn-dot-leads"]').count()) === 1, 'whats-new: B still sees the dot after A cleared his');
+  await b2.goto(`${base}/webdesign/rep/`); await b2.getByTestId('whats-new').waitFor();
+  const home = await b2.getByTestId('whats-new').innerText();
+  say(home.includes('Add a walk-in') && (await b2.getByTestId('whats-new').locator('a').first().getAttribute('href')) === '/webdesign/rep/leads/#add-walkin', 'whats-new: the home list shows the entry, linking to its tab and section');
+  await shot(b2, 'w561-home-360');
+  await B2.close();
+  fake.st.wn = [];
+  const E = await ctx('cookie-b'); const ep = await E.newPage();
+  await ep.goto(`${base}/webdesign/rep/`); await ep.getByTestId('whats-new-empty').waitFor();
+  say(true, 'whats-new: the empty state reads when nothing is new');
+  await E.close();
+
   await browser.close(); server?.s.close();
   console.log(bad ? `rep-portal-test: ${bad} FAILED` : 'rep-portal-test: all arms pass');
   process.exit(bad ? 1 : 0);
