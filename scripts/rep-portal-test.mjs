@@ -6,7 +6,7 @@
      node scripts/rep-portal-test.mjs --base https://sylentt.com    (the served pages; the Worker still faked)
    Arms, each able to fail:
      1. signed out: every page shows the sign-in form and no lead name; the sign-in posts the email;
-     2. contractor A's day at 360 px: sweep (location, list, map), add a no-listing lead (claimed), log a visit and a
+     2. contractor A's day at 360 px: sweep (the picker opens on 250 m and the first sweep asks for 250, W544; location, list, map), add a no-listing lead (claimed), log a visit and a
         follow-up, the walk-in build (a photo is not sent until its consent box is ticked; the attestations go with the
         facts), the preview ready, close (band warning outside $500 to $2,000, the QR and link), confirm the owner, the
         page flips to Paid by itself, my numbers;
@@ -39,7 +39,7 @@ export function serve(dir) {
 
 /* ---- the fake Worker: two contractors, a world of leads, claims, activities, builds, sales ---- */
 export function fakeWorker() {
-  const st = { leads: [], claims: [], acts: [], builds: [], sales: [], uploads: [], nid: 100, logins: [] };
+  const st = { leads: [], claims: [], acts: [], builds: [], sales: [], uploads: [], nid: 100, logins: [], sweeps: [] };
   const users = { 'cookie-a': { id: 1, email: 'a@test.example', name: 'A', role: 'contractor' }, 'cookie-b': { id: 2, email: 'b@test.example', name: 'B', role: 'contractor' } };
   const id = () => ++st.nid;
   const now = () => new Date().toISOString();
@@ -70,6 +70,7 @@ export function fakeWorker() {
         const c = live(l.id);
         return { id: l.id, name: l.name, lat: l.lat, lng: l.lng, rating: l.rating, reviews: l.reviews, ease_score: s.ease, reasons: s.reasons, history: s.place_id === 'p2' ? 'Emailed a preview on 2026-10-12' : null, blocked: null, claim: c ? (c.user_id === user.id ? 'yours' : 'taken') : null, claimable: !c };
       });
+      st.sweeps.push({ user: user.id, radius: body().radius });
       return send(200, { ok: true, leads: out, radius: body().radius });
     }
     if (p === '/leads' && m === 'POST') { const b = body(); const l = { id: id(), place_id: null, name: b.name, phone: b.phone ?? null, address: b.address ?? null, created_by: user.id }; st.leads.push(l); return send(201, { ok: true, id: l.id }); }
@@ -157,8 +158,12 @@ async function main() {
   const A = await ctx('cookie-a'); const pa = await A.newPage();
   await pa.goto(`${base}/webdesign/rep/`); await pa.getByTestId('signed-in-as').waitFor(); await shot(pa, '01-home-a');
   say(await pa.locator('nav[aria-label="Main sections"] a').count() === 4, 'home: four tabs (Playbook, W532)');
-  await pa.goto(`${base}/webdesign/rep/sweep/`); await pa.getByTestId('sweep-go').click();
+  await pa.goto(`${base}/webdesign/rep/sweep/`); await pa.getByTestId('sweep-go').waitFor();
+  say(await pa.locator('#radius').inputValue() === '250', 'sweep: the picker opens on 250 m (W544)');
+  say((await pa.locator('#radius option').evaluateAll((os) => os.map((o) => o.value))).includes('2000'), 'sweep: 2 km can still be picked');
+  await pa.getByTestId('sweep-go').click();
   await pa.getByTestId('sweep-count').waitFor();
+  say(fake.st.sweeps.at(-1)?.radius === 250, 'sweep: the first sweep, picker untouched, asks for 250 m (W544)');
   say((await pa.getByTestId('sweep-card').count()) === 2, 'sweep: two ranked cards');
   say((await pa.getByTestId('sweep-card').first().innerText()).includes('Ease 100'), 'sweep: the easiest first, with its score');
   say((await pa.content()).includes('Emailed a preview on 2026-10-12'), 'sweep: history shown');
@@ -230,6 +235,13 @@ async function main() {
   say(!(await pb.content()).includes('Fake Walk-in Barber'), 'B: none of A\'s leads in Leads');
   await pb.goto(`${base}/webdesign/rep/lead/?id=${leadId}`); await pb.getByText("This lead isn't yours, or it doesn't exist.").waitFor();
   say(!(await pb.content()).includes('Fake Walk-in Barber'), 'B: A\'s lead card reads not found');
+  /* W544: B's own first sweep also opens on 250 m, and A's claim reads Taken for B, never Yours */
+  await pb.goto(`${base}/webdesign/rep/sweep/`); await pb.getByTestId('sweep-go').waitFor();
+  say(await pb.locator('#radius').inputValue() === '250', 'B: the picker opens on 250 m');
+  await pb.getByTestId('sweep-go').click(); await pb.getByTestId('sweep-count').waitFor();
+  say(fake.st.sweeps.at(-1)?.user === 2 && fake.st.sweeps.at(-1)?.radius === 250, 'B: B\'s sweep asks for 250 m, as B');
+  const bCards = await pb.getByTestId('sweep-card').allInnerTexts();
+  say(bCards.some((t) => t.includes('Taken')) && !bCards.some((t) => t.includes('Yours')), 'B: A\'s claim reads Taken for B, not Yours');
 
   /* 4. noindex, no site chrome, nothing wider than 360 px */
   for (const p of PAGES.map((x) => x.replace('id=1', `id=${leadId}`).replace('lead=1', `lead=${leadId}`))) {

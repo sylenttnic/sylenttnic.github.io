@@ -11,6 +11,8 @@ type Lead = { id: number; name: string; address: string | null; phone: string | 
   lat: number | null; lng: number | null; ease_score: number | null; reasons: string[]; history: string | null; blocked: string | null; claim: 'yours' | 'taken' | null; claimable: boolean };
 type Point = { lat: number; lng: number };
 const RADII = ['250', '500', '800', '1000', '2000'] as const;
+/* W544: the picker opens on the lowest distance (the reps Worker's own default, SWEEP_RADIUS_DEFAULT_M); up to 2 km can still be picked. */
+const DEFAULT_RADIUS = RADII[0];
 const S = W.sweep;
 
 function easeTone(s: number | null) { return s == null ? '#8a939b' : s >= 70 ? '#2F6B3A' : s >= 40 ? '#9A6A00' : '#6B635A'; }
@@ -79,13 +81,13 @@ function Card({ l, from, onClaim }: { l: Lead; from: Point; onClaim: (id: number
 }
 
 function Sweep() {
-  const [radius, setRadius] = useState<string>('800');
+  const [radius, setRadius] = useState<string>(DEFAULT_RADIUS);
   const [state, setState] = useState<'idle' | 'locating' | 'sweeping' | 'done'>('idle');
   const [err, setErr] = useState<string | null>(null);
   const [from, setFrom] = useState<Point | null>(null);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [view, setView] = useState<'list' | 'map'>('list');
-  const [used, setUsed] = useState(800);
+  const [used, setUsed] = useState(Number(DEFAULT_RADIUS));
 
   const run = () => {
     setErr(null);
