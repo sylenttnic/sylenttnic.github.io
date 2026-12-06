@@ -5,10 +5,12 @@
 import { useState, type ReactNode } from 'react';
 import { api, useMe, A, errorWords, ApiError, type Me } from './lib';
 import { Btn, Field, Notice, inputCls } from '../rep/Portal';
+import { REQ_WORDS } from '../rep/requests/words';
 
 export { Btn, Field, Notice, inputCls };
-export type Page = 'home' | 'contractors' | 'territories' | 'sales' | 'payouts' | 'spend' | 'hubspot' | 'settings';
-const NAV: Page[] = ['home', 'contractors', 'territories', 'sales', 'payouts', 'spend', 'hubspot', 'settings'];
+export type Page = 'home' | 'contractors' | 'territories' | 'sales' | 'payouts' | 'spend' | 'hubspot' | 'settings' | 'requests';
+const NAV: Page[] = ['home', 'contractors', 'territories', 'sales', 'payouts', 'spend', 'hubspot', 'settings', 'requests'];
+const navLabel = (p: Page) => (p === 'requests' ? REQ_WORDS.admin_nav : A.app.nav[p]);
 export const href = (p: Page) => (p === 'home' ? '/webdesign/admin/' : `/webdesign/admin/${p}/`);
 
 function SignIn() {
@@ -47,7 +49,7 @@ export default function Shell({ page, children }: { page: Page; children: (me: M
           <ul className="flex min-w-max px-2">
             {NAV.map((p) => (
               <li key={p}><a href={href(p)} aria-current={page === p ? 'page' : undefined}
-                className={`flex min-h-[48px] items-center px-3 font-semibold ${page === p ? 'border-b-4 border-primary text-ink' : 'border-b-4 border-transparent text-[#4a4f55]'}`}>{A.app.nav[p]}</a></li>
+                className={`flex min-h-[48px] items-center px-3 font-semibold ${page === p ? 'border-b-4 border-primary text-ink' : 'border-b-4 border-transparent text-[#4a4f55]'}`}>{navLabel(p)}</a></li>
             ))}
           </ul>
         </nav>

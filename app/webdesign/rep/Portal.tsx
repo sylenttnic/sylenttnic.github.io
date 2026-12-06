@@ -4,8 +4,9 @@
 // by a thumb at 360 px. Every page renders inside it, so no page shows anything about a lead to a signed-out visitor.
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, errorWords, useMe, W, type Me, ApiError } from './lib';
+import { REQ_WORDS } from './requests/words';
 
-export type Tab = 'home' | 'sweep' | 'leads' | 'numbers' | 'playbook';
+export type Tab = 'home' | 'sweep' | 'leads' | 'numbers' | 'playbook' | 'requests';
 
 export function Btn({ children, kind = 'primary', className = '', ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'secondary' | 'quiet' }) {
   const k = kind === 'primary' ? 'bg-ink text-white hover:bg-[#13202c] disabled:bg-[#56636f]'
@@ -59,6 +60,7 @@ const TABS: { tab: Exclude<Tab, 'home'>; href: string; label: string }[] = [
   { tab: 'leads', href: '/webdesign/rep/leads/', label: W.app.nav.leads },
   { tab: 'numbers', href: '/webdesign/rep/numbers/', label: W.app.nav.numbers },
   { tab: 'playbook', href: '/webdesign/rep/playbook/', label: W.app.nav.playbook },
+  { tab: 'requests', href: '/webdesign/rep/requests/', label: REQ_WORDS.nav },
 ];
 
 export default function Portal({ tab, children }: { tab: Tab; children: (me: Me) => ReactNode }) {

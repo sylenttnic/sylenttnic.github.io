@@ -1,0 +1,57 @@
+// The "Request a change" page's words (W552): written by the copywriter, verbatim from runs/contractor-portal/copy/W552-request-words.json
+// in sylentt-smb-site-generation, without its "_source" note (W545: this object is served to the contractor's browser).
+// Edit through the copywriter, never inline.
+export const REQ_WORDS = {
+  "nav": "Requests",
+  "meta_title": "Request a change | Sylentt Web Design",
+  "title": "Request a change",
+  "intro": "Something wrong, broken or missing in Sylentt Web Design? Tell us here. We read every request and you'll see its status below.",
+  "what_label": "What should change?",
+  "what_help": "Say what's wrong or what you want, in your own words.",
+  "page_label": "Which page?",
+  "page_help": "For example, Sweep, Leads or a lead's page. Leave blank if it's everywhere.",
+  "why_label": "Why does it matter? (optional)",
+  "why_help": "What it gets in the way of, or what it would help you do.",
+  "screenshot_label": "Screenshot (optional)",
+  "screenshot_help": "A picture of the screen helps us see what you mean.",
+  "screenshot_remove": "Remove screenshot",
+  "submit": "Send request",
+  "sending": "Sending...",
+  "sent": "Request {n} sent. You'll see its status in the list below.",
+  "error_what_required": "Say what should change.",
+  "error_too_large": "This screenshot is too big. The limit is {mb} MB.",
+  "error_images_only": "Only pictures can be added as a screenshot.",
+  "error_bad_image": "This screenshot couldn't be read. Try another.",
+  "error_cap": "That's {n} requests today, the most for one day. Try again tomorrow.",
+  "list_title": "Your requests",
+  "list_empty": "You haven't sent any requests yet.",
+  "request_number": "Request {n}",
+  "filed_on": "Sent {date}",
+  "page_shown": "Page: {page}",
+  "status_label": "Status",
+  "status": {
+    "received": "Received",
+    "queued": "Planned",
+    "needs-detail": "Needs detail",
+    "declined": "Declined",
+    "raised": "With Nic",
+    "done": "Done"
+  },
+  "status_help": {
+    "received": "We have it. It usually gets a decision in a day or two.",
+    "queued": "We're going to work on this.",
+    "needs-detail": "We need a bit more to go on. See the note, then send a new request.",
+    "declined": "We're not making this change. The reason is below.",
+    "raised": "Nic is deciding on this one.",
+    "done": "This change is made."
+  },
+  "note_label": "Note from us",
+  "show_more": "Show more",
+  "admin_nav": "Requests",
+  "admin_title": "Change requests",
+  "admin_intro": "A clear request you send here goes onto the work queue in your words. One too vague to act on comes back to you as a question first. Everyone's requests are listed below.",
+  "admin_list_title": "All requests",
+  "admin_filed_by": "From {who}",
+  "admin_from_you": "From you",
+  "admin_item": "Work item {item}"
+} as const;

@@ -157,7 +157,7 @@ async function main() {
   /* 2. A's day */
   const A = await ctx('cookie-a'); const pa = await A.newPage();
   await pa.goto(`${base}/webdesign/rep/`); await pa.getByTestId('signed-in-as').waitFor(); await shot(pa, '01-home-a');
-  say(await pa.locator('nav[aria-label="Main sections"] a').count() === 4, 'home: four tabs (Playbook, W532)');
+  say(await pa.locator('nav[aria-label="Main sections"] a').count() === 5, 'home: five tabs (Playbook, W532; Requests, W552)');
   await pa.goto(`${base}/webdesign/rep/sweep/`); await pa.getByTestId('sweep-go').waitFor();
   say(await pa.locator('#radius').inputValue() === '250', 'sweep: the picker opens on 250 m (W544)');
   say((await pa.locator('#radius option').evaluateAll((os) => os.map((o) => o.value))).includes('2000'), 'sweep: 2 km can still be picked');
