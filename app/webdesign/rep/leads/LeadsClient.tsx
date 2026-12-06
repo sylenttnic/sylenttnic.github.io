@@ -115,7 +115,8 @@ function Leads() {
               <li key={r.claim_id}><a href={`/webdesign/rep/lead/?id=${r.id}`} className="flex min-h-[64px] flex-col justify-center rounded-lg border border-border bg-white px-4 py-2" data-testid="lead-row">
                 <span className="flex items-center justify-between gap-2"><span className="font-bold text-ink">{r.name}</span><span className="shrink-0 text-sm font-semibold text-ink">{L.status[status(r)]}</span></span>
                 <span className="text-sm text-muted">{fill(L.claim_until, { date: date(r.expires_at) })}{r.follow_up_due ? ` · ${fill(L.follow_up_due, { date: date(r.follow_up_due) })}` : ''}</span>
-              </a></li>
+              </a>
+              <a href={`/webdesign/rep/lead/details/?id=${r.id}`} className="inline-flex min-h-[44px] items-center px-4 text-[15px] font-semibold text-ink underline underline-offset-4" data-testid="lead-details">{W.details.open}</a></li>
             ))}
           </ul>
         </section>

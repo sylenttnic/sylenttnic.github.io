@@ -1,5 +1,6 @@
 // The contractor portal's words (W529, owner-decisions row 135): written by the copywriter, verbatim from
 // runs/contractor-portal/copy/W529-portal-words.json in sylentt-smb-site-generation (brief: W529-portal-words-brief.md beside it).
+// W548's words (details.*) are verbatim from runs/contractor-portal/copy/W548-lead-page-words.json.
 // W532's words (nav.playbook, signin.home_body, playbook.*) are verbatim from runs/contractor-portal/copy/W532-playbook-words.json.
 // W545: the JSON files' "_source" notes are not copied here, because this object is served to the contractor's browser
 // and a contractor reads nothing about the backend. Edit through the copywriter, never inline. These pages carry no customer-facing words: the owner only sees Stripe's
@@ -176,6 +177,69 @@ export const WORDS = {
     },
     "error_taken": "Another contractor claimed this a moment ago.",
     "error_bad_due": "Pick a valid follow-up date."
+  },
+  "details": {
+    "meta_title": "Lead details | Sylentt",
+    "open": "Full details",
+    "back": "Back to lead",
+    "loading": "Loading...",
+    "not_found": "This lead isn't yours, or it doesn't exist.",
+    "rating": "{rating} stars, {reviews} reviews",
+    "stage_label": "Where the sale stands",
+    "stages": {
+      "contacted": "Contacted",
+      "preview_built": "Preview built",
+      "checkout_sent": "Payment link sent",
+      "closed_won": "Sold",
+      "closed_lost": "Not buying",
+      "refunded": "Refunded",
+      "none": "Not contacted yet"
+    },
+    "promised_label": "Price you promised",
+    "promised_none": "No price promised yet",
+    "follow_up_label": "Next follow-up",
+    "follow_up_none": "No follow-up set",
+    "follow_up_overdue": "Overdue since {date}",
+    "preview_label": "Their preview",
+    "preview_link": "Open preview",
+    "preview_none": "No preview built yet.",
+    "discuss_title": "What was discussed",
+    "discuss_kinds": {
+      "visit": "Visited",
+      "call": "Called",
+      "note": "Note"
+    },
+    "discuss_label": "What was said",
+    "discuss_placeholder": "What they asked, what you said, what they decided",
+    "discuss_submit": "Save",
+    "discuss_saved": "Saved.",
+    "discuss_empty": "Write what was said first.",
+    "price_title": "Price you promised",
+    "price_label": "Build fee ($)",
+    "price_help": "The build fee you told the owner. It's not a payment and charges no one.",
+    "price_submit": "Save price",
+    "price_saved": "Price saved.",
+    "price_band_warning": "{price} is outside the usual {min} to {max}. You can still go ahead.",
+    "price_error": "Enter whole dollars above zero, for example 800.",
+    "timeline_title": "What happened",
+    "timeline_empty": "Nothing logged yet.",
+    "kinds": {
+      "visit": "Visited",
+      "call": "Called",
+      "note": "Note",
+      "follow_up": "Follow up",
+      "not_interested": "Not interested",
+      "build": "Build requested",
+      "sale": "Sale paid",
+      "refund": "Refunded",
+      "price": "Price promised",
+      "office_note": "Note from the office"
+    },
+    "price_entry": "Promised {price}",
+    "follow_up_entry": "Follow up on {date}",
+    "from_office": "From the office",
+    "as_of": "Can't reach the office right now. Showing what the portal had at {time}. Newer details show up once it's back.",
+    "as_of_none": "Can't reach the office right now. Showing what the portal has saved. Newer details show up once it's back."
   },
   "build": {
     "meta_title": "Build | Sylentt",

@@ -111,6 +111,8 @@ function LeadCard() {
             </div>
           </header>
 
+          {claim ? <a href={`/webdesign/rep/lead/details/?id=${id}`} className="inline-flex min-h-[48px] items-center justify-center rounded-lg border-2 border-ink px-4 font-semibold text-ink" data-testid="details-link">{W.details.open}</a> : null}
+
           <section className="flex flex-col gap-2 rounded-lg border border-border bg-white p-4" data-testid="claim-box">
             {claim ? (
               <>

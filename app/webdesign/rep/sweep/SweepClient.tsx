@@ -70,7 +70,7 @@ function Card({ l, from, onClaim }: { l: Lead; from: Point; onClaim: (id: number
       {l.history ? <p className="text-[15px] font-semibold text-ink">{l.history}</p> : null}
       {err ? <Notice tone="error">{err}</Notice> : null}
       <div className="flex flex-wrap items-center gap-2">
-        {l.claim === 'yours' ? (<><span className="font-semibold text-[#1F4A27]">{S.yours}</span><a className="inline-flex min-h-[48px] items-center rounded-lg bg-ink px-4 font-semibold text-white" href={`/webdesign/rep/lead/?id=${l.id}`}>{S.open}</a></>)
+        {l.claim === 'yours' ? (<><span className="font-semibold text-[#1F4A27]">{S.yours}</span><a className="inline-flex min-h-[48px] items-center rounded-lg bg-ink px-4 font-semibold text-white" href={`/webdesign/rep/lead/?id=${l.id}`}>{S.open}</a><a className="inline-flex min-h-[48px] items-center px-2 font-semibold text-ink underline underline-offset-4" href={`/webdesign/rep/lead/details/?id=${l.id}`}>{W.details.open}</a></>)
           : l.claim === 'taken' ? <span className="font-semibold text-muted">{S.taken}</span>
           : blockedWords ? <span className="font-semibold text-[#7A2C1C]">{blockedWords}</span>
           : <Btn onClick={claim} disabled={busy} data-testid="claim">{busy ? S.claiming : S.claim}</Btn>}
