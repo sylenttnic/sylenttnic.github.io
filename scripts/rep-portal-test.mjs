@@ -24,7 +24,7 @@ const argBase = (() => { const i = process.argv.indexOf('--base'); return i > 0 
 const SHOTS = (() => { const i = process.argv.indexOf('--shots'); return i > 0 ? process.argv[i + 1] : null; })();
 let bad = 0; const say = (ok, what) => { if (!ok) bad++; console.log(`${ok ? '  ok  ' : '  FAIL'} ${what}`); };
 
-function serve(dir) {
+export function serve(dir) {
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
   return new Promise((res) => {
     const s = http.createServer((req, rsp) => {
@@ -38,7 +38,7 @@ function serve(dir) {
 }
 
 /* ---- the fake Worker: two contractors, a world of leads, claims, activities, builds, sales ---- */
-function fakeWorker() {
+export function fakeWorker() {
   const st = { leads: [], claims: [], acts: [], builds: [], sales: [], uploads: [], nid: 100, logins: [] };
   const users = { 'cookie-a': { id: 1, email: 'a@test.example', name: 'A', role: 'contractor' }, 'cookie-b': { id: 2, email: 'b@test.example', name: 'B', role: 'contractor' } };
   const id = () => ++st.nid;
@@ -242,4 +242,4 @@ async function main() {
   console.log(bad ? `rep-portal-test: ${bad} FAILED` : 'rep-portal-test: all arms pass');
   process.exit(bad ? 1 : 0);
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((e) => { console.error(e); process.exit(1); });

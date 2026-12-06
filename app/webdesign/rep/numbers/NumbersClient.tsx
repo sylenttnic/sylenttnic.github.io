@@ -40,9 +40,10 @@ function Numbers() {
             <h2 className="text-xl font-bold text-ink">{N.commission_title}</h2>
             <dl className="flex flex-col gap-2">
               {(['held', 'payable', 'paid'] as const).map((k) => (
-                <div key={k} className="flex items-center justify-between gap-3 rounded-lg border border-border bg-white p-3">
-                  <div><dt className="font-semibold text-ink">{N[k]}</dt><p className="text-sm text-muted">{N[`${k}_help`]}</p></div>
-                  <dd className="text-xl font-bold text-ink" data-testid={`n-${k}`}>{dollars(n.commission[k].cents)}</dd>
+                <div key={k} className="grid grid-cols-[1fr_auto] items-center gap-x-3 rounded-lg border border-border bg-white p-3">
+                  <dt className="font-semibold text-ink">{N[k]}</dt>
+                  <dd className="row-span-2 text-xl font-bold text-ink" data-testid={`n-${k}`}>{dollars(n.commission[k].cents)}</dd>
+                  <dd className="text-sm text-muted">{N[`${k}_help`]}</dd>
                 </div>
               ))}
             </dl>

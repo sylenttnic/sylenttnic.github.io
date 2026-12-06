@@ -10,7 +10,8 @@ export const metadata: Metadata = {
   icons: { icon: '/webdesign/rep/icon-192.png', apple: '/webdesign/rep/icon-192.png' },
 };
 
-export const viewport: Viewport = { themeColor: '#1E2E3D' };
+// The root layout caps zoom (maximumScale 1); a work tool read outdoors must let him zoom (WCAG 1.4.4).
+export const viewport: Viewport = { themeColor: '#1E2E3D', width: 'device-width', initialScale: 1, maximumScale: 5, userScalable: true };
 
 export default function RepLayout({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
