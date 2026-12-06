@@ -3,7 +3,7 @@
 // The portal's frame (W529): sign-in when there is no session, otherwise a slim header and a bottom tab bar reachable
 // by a thumb at 360 px. Every page renders inside it, so no page shows anything about a lead to a signed-out visitor.
 import { useEffect, useState, type ReactNode } from 'react';
-import { api, errorWords, useMe, W, type Me, ApiError, MeContext } from './lib';
+import { api, errorWords, useMe, W, type Me, ApiError, MeContext, withName, firstNameOf } from './lib';
 import { REQ_WORDS } from './requests/words';
 
 export type Tab = 'home' | 'sweep' | 'leads' | 'numbers' | 'playbook' | 'requests';
@@ -73,7 +73,13 @@ export default function Portal({ tab, children }: { tab: Tab; children: (me: Me)
     <div className="mx-auto flex min-h-screen max-w-xl flex-col bg-paper text-[17px] leading-relaxed text-[#2b2620]">
       <header className="flex items-center justify-between border-b border-border px-4 py-2">
         <a href="/webdesign/rep/" className="font-bold text-ink min-h-[44px] inline-flex items-center">{W.app.name}</a>
-        {me ? <Btn kind="quiet" onClick={signOut} data-testid="signout">{W.app.sign_out}</Btn> : null}
+        {me ? (
+          <div className="flex items-center gap-2">
+            {/* W547: his first name on every page; shown only when one is set */}
+            {firstNameOf(me) ? <span className="max-w-[8rem] truncate text-[15px] font-semibold text-ink" data-testid="signed-in-name"><span className="sr-only">{withName(W.app.signed_in_aria, firstNameOf(me))}</span><span aria-hidden="true">{withName(W.app.signed_in_label, firstNameOf(me))}</span></span> : null}
+            <Btn kind="quiet" onClick={signOut} data-testid="signout">{W.app.sign_out}</Btn>
+          </div>
+        ) : null}
       </header>
       <div className={`flex-1 px-4 py-5 ${me ? 'pb-28' : ''}`}>
         {me === undefined && !failed ? <p role="status">{W.app.loading}</p> : null}

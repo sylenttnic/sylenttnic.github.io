@@ -22,7 +22,7 @@ const lib = fs.readFileSync(path.join(ROOT, 'app/webdesign/rep/lib.ts'), 'utf8')
 const body = lib.match(/export function withName\(s: string, first: string \| null \| undefined\): string \{([^]*?)\n\}/)[1].replace(/: string/g, '');
 const withName = new Function('s', 'first', body);
 
-const PAGES = ['', 'sweep/', 'leads/', 'numbers/', 'playbook/'];
+const PAGES = ['', 'sweep/', 'leads/', 'numbers/', 'playbook/', 'build/?lead=1', 'close/?lead=1', 'requests/'];
 const GREETS = { '': 'Good to see you', 'sweep/': 'find businesses around', 'leads/': 'these are the businesses', 'numbers/': "here's everything" };
 
 async function main() {

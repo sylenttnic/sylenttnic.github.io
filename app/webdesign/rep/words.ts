@@ -19,6 +19,8 @@ export const WORDS = {
       "playbook": "Playbook"
     },
     "sign_out": "Sign out",
+    "signed_in_label": "{first_name}",
+    "signed_in_aria": "Signed in as {first_name}",
     "loading": "Loading...",
     "retry": "Try again",
     "back": "Back",
