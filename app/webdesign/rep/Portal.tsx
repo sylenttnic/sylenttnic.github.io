@@ -71,13 +71,14 @@ export default function Portal({ tab, children }: { tab: Tab; children: (me: Me)
   const signOut = async () => { try { await api('/auth/logout', { method: 'POST' }); } catch (e) { if (!(e instanceof ApiError)) throw e; } window.location.href = '/webdesign/rep/'; };
   return (
     <div className="mx-auto flex min-h-screen max-w-xl flex-col bg-paper text-[17px] leading-relaxed text-[#2b2620]">
-      <header className="flex items-center justify-between border-b border-border px-4 py-2">
-        <a href="/webdesign/rep/" className="min-w-0 font-bold text-ink min-h-[44px] inline-flex items-center">{W.app.name}</a>
+      <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
+        {/* W558: the title shortens (ellipsis) so Sign out never wraps */}
+        <a href="/webdesign/rep/" className="min-w-0 flex-1 font-bold text-ink min-h-[44px] inline-flex items-center"><span className="truncate">{W.app.name}</span></a>
         {me ? (
           <div className="flex shrink-0 items-center gap-2">
             {/* W547: his first name on every page; shown only when one is set */}
             {firstNameOf(me) ? <span className="max-w-[11rem] truncate whitespace-nowrap text-[15px] font-semibold text-ink" data-testid="signed-in-name"><span className="sr-only">{withName(W.app.signed_in_aria, firstNameOf(me))}</span><span aria-hidden="true">{withName(W.app.signed_in_label, firstNameOf(me))}</span></span> : null}
-            <Btn kind="quiet" onClick={signOut} data-testid="signout">{W.app.sign_out}</Btn>
+            <Btn kind="quiet" onClick={signOut} className="whitespace-nowrap" data-testid="signout">{W.app.sign_out}</Btn>
           </div>
         ) : null}
       </header>
@@ -89,11 +90,12 @@ export default function Portal({ tab, children }: { tab: Tab; children: (me: Me)
       </div>
       {me ? (
         <nav aria-label={W.app.nav_label} className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white pb-[env(safe-area-inset-bottom)]">
-          <ul className="mx-auto flex max-w-xl">
+          {/* W558: five equal columns; each label centred on one line, its size stepping down with the screen (never under 12 px) */}
+          <ul className="mx-auto grid max-w-xl grid-cols-5" data-testid="tabbar">
             {TABS.map((t) => (
-              <li key={t.tab} className="flex-1">
+              <li key={t.tab} className="min-w-0">
                 <a href={t.href} aria-current={tab === t.tab ? 'page' : undefined}
-                  className={`flex min-h-[56px] items-center justify-center text-base font-semibold ${tab === t.tab ? 'text-ink border-t-4 border-primary' : 'text-[#4a4f55] border-t-4 border-transparent'}`}>{t.label}</a>
+                  className={`flex min-h-[56px] items-center justify-center px-0.5 text-[clamp(12px,3.6vw,16px)] font-semibold ${tab === t.tab ? 'text-ink border-t-4 border-primary' : 'text-[#4a4f55] border-t-4 border-transparent'}`}><span className="whitespace-nowrap" data-tab-label>{t.label}</span></a>
               </li>
             ))}
           </ul>

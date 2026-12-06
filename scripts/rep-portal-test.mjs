@@ -260,6 +260,28 @@ async function main() {
     const w = await wide(pa);
     say(/noindex/.test(robots || '') && (await pa.locator('footer').count()) === 0 && w <= 360, `${p || '/'}: noindex, no site footer, ${w}px wide`);
   }
+
+  /* 5. W558: the tab bar's five labels keep apart and inside their columns, and Sign out stays on one line, at 360 and 320 px */
+  const frame = () => pa.evaluate(() => {
+    const labels = [...document.querySelectorAll('[data-tab-label]')].map((e) => ({ b: e.getBoundingClientRect(), col: e.closest('li').getBoundingClientRect(), fs: parseFloat(getComputedStyle(e).fontSize) }));
+    const gaps = labels.slice(1).map((l, i) => l.b.left - labels[i].b.right);
+    const inside = labels.every((l) => l.b.left >= l.col.left - 0.5 && l.b.right <= l.col.right + 0.5);
+    const so = document.querySelector('[data-testid="signout"]');
+    const r = document.createRange(); r.selectNodeContents(so);
+    const lines = new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size;
+    return { n: labels.length, minGap: Math.min(...gaps), inside, minFont: Math.min(...labels.map((l) => l.fs)), signoutLines: lines };
+  });
+  const frameOk = (f) => f.n === 5 && f.minGap >= 8 && f.inside && f.minFont >= 12 && f.signoutLines === 1;
+  await pa.goto(`${base}/webdesign/rep/numbers/`); await pa.waitForLoadState('networkidle');
+  for (const width of [360, 320]) {
+    await pa.setViewportSize({ width, height: 780 });
+    const f = await frame();
+    say(frameOk(f), `frame ${width}px: five labels ${f.minGap.toFixed(1)}px apart at least, each inside its column, ${f.minFont}px or more, Sign out on ${f.signoutLines} line`);
+    await shot(pa, `w558-frame-${width}`);
+  }
+  await pa.setViewportSize({ width: 360, height: 780 });
+  await pa.addStyleTag({ content: '[data-testid="tabbar"]{display:flex!important}[data-testid="tabbar"] li{flex:1 1 0%}[data-testid="tabbar"] a{font-size:16px!important}[data-tab-label]{white-space:normal!important}[data-testid="signout"]{white-space:normal!important}' });
+  say(!frameOk(await frame()), 'frame mutant (the old styles) caught at 360px');
   await browser.close(); server?.s.close();
   console.log(bad ? `rep-portal-test: ${bad} FAILED` : 'rep-portal-test: all arms pass');
   process.exit(bad ? 1 : 0);
