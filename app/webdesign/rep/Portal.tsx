@@ -76,7 +76,7 @@ const WN_CSS = `
 @keyframes wn-pulse{0%{box-shadow:0 0 0 2px #fff,0 0 0 2px rgba(198,40,40,.55)}100%{box-shadow:0 0 0 2px #fff,0 0 0 12px rgba(198,40,40,0)}}
 .wn-new{border-left:4px solid #C62828;padding-left:10px;animation:wn-tint 3s ease-out 1 both}
 @keyframes wn-tint{from{background-color:#FDECEA}to{background-color:transparent}}
-.wn-label{display:inline-block;margin-right:.5em;padding:0 .4em;border-radius:4px;background:#C62828;color:#fff;font-size:.75em;font-weight:700;vertical-align:middle}
+.wn-label{display:inline-block;width:fit-content;align-self:flex-start;margin-right:.5em;padding:0 .4em;border-radius:4px;background:#C62828;color:#fff;font-size:.75em;font-weight:700;vertical-align:middle}
 @media (prefers-reduced-motion: reduce){.wn-dot{animation:none}.wn-new{animation:none;background-color:#FDECEA}}
 `;
 function markSections(entries: WhatsNewEntry[]) {
