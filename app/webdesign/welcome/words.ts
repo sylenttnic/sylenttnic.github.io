@@ -1,4 +1,4 @@
-// The page's words (copywriter, row 58 (d); decision-critic checked); W296 sign-in words: runs/client-launch/copy/W296-signin-words.md in sylentt-smb-site-generation; W333 redirect link: runs/client-launch/copy/W333-signin-redirect-words.md. Edit through the copywriter, never inline.
+// The page's words (copywriter, row 58 (d); decision-critic checked); W296 sign-in words: runs/client-launch/copy/W296-signin-words.md in sylentt-smb-site-generation; W333 redirect link: runs/client-launch/copy/W333-signin-redirect-words.md; W543 notme_done and confirm_failed bodies, true for a cold and a contractor-sold customer alike: runs/contractor-portal/copy/W543-words.json. Edit through the copywriter, never inline.
 export const WORDS = {
   "arrived": {
     "title": "One click left, in your business's own inbox",
@@ -14,7 +14,7 @@ export const WORDS = {
   },
   "confirm_failed": {
     "title": "That link did not work",
-    "body": "It may have expired, been used already, or not be valid. If nobody has confirmed, a reminder goes to the business's public address on day 7. You can also write to support@sylentt.com with the business name."
+    "body": "It may have expired, been used already, or not be valid. If nobody has confirmed, a reminder goes on day 7 to the same address this link was sent to. You can also write to support@sylentt.com with the business name."
   },
   "verified_multi": {
     "title": "Thanks for confirming. Which design is your site?",
@@ -49,7 +49,7 @@ export const WORDS = {
   },
   "notme_done": {
     "title": "Cancelled",
-    "body": "The plan is cancelled at once. Nothing is charged, and your preview is exactly as it was."
+    "body": "The plan is cancelled at once, and your preview is exactly as it was. Nothing more is charged. If you paid a build fee and cancelled within 14 days of paying, it is refunded in full to the card that paid it, and Stripe says a refund takes 5 to 10 business days to reach the card. If it was more than 14 days, the fee is not refunded automatically: reply to the email this link came in, and Nic decides."
   },
   "notme_failed": {
     "title": "We could not cancel from this link",
