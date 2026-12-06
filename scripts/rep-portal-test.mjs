@@ -156,7 +156,7 @@ async function main() {
   /* 2. A's day */
   const A = await ctx('cookie-a'); const pa = await A.newPage();
   await pa.goto(`${base}/webdesign/rep/`); await pa.getByTestId('signed-in-as').waitFor(); await shot(pa, '01-home-a');
-  say(await pa.locator('nav[aria-label="Main sections"] a').count() === 3, 'home: three tabs');
+  say(await pa.locator('nav[aria-label="Main sections"] a').count() === 4, 'home: four tabs (Playbook, W532)');
   await pa.goto(`${base}/webdesign/rep/sweep/`); await pa.getByTestId('sweep-go').click();
   await pa.getByTestId('sweep-count').waitFor();
   say((await pa.getByTestId('sweep-card').count()) === 2, 'sweep: two ranked cards');

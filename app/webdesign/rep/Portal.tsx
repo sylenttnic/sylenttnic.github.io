@@ -5,7 +5,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { api, errorWords, useMe, W, type Me, ApiError } from './lib';
 
-export type Tab = 'home' | 'sweep' | 'leads' | 'numbers';
+export type Tab = 'home' | 'sweep' | 'leads' | 'numbers' | 'playbook';
 
 export function Btn({ children, kind = 'primary', className = '', ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'secondary' | 'quiet' }) {
   const k = kind === 'primary' ? 'bg-ink text-white hover:bg-[#13202c] disabled:bg-[#56636f]'
@@ -58,6 +58,7 @@ const TABS: { tab: Exclude<Tab, 'home'>; href: string; label: string }[] = [
   { tab: 'sweep', href: '/webdesign/rep/sweep/', label: W.app.nav.sweep },
   { tab: 'leads', href: '/webdesign/rep/leads/', label: W.app.nav.leads },
   { tab: 'numbers', href: '/webdesign/rep/numbers/', label: W.app.nav.numbers },
+  { tab: 'playbook', href: '/webdesign/rep/playbook/', label: W.app.nav.playbook },
 ];
 
 export default function Portal({ tab, children }: { tab: Tab; children: (me: Me) => ReactNode }) {

@@ -1,5 +1,6 @@
 // The contractor portal's words (W529, owner-decisions row 135): written by the copywriter, verbatim from
 // runs/contractor-portal/copy/W529-portal-words.json in sylentt-smb-site-generation (brief: W529-portal-words-brief.md beside it).
+// W532's words (nav.playbook, signin.home_body, playbook.*) are verbatim from runs/contractor-portal/copy/W532-playbook-words.json.
 // Edit through the copywriter, never inline. These pages carry no customer-facing words: the owner only sees Stripe's
 // Checkout, whose words are worker-reps/copy/checkout.json (decision-critic reviewed).
 export const WORDS = {
@@ -12,7 +13,8 @@ export const WORDS = {
     "nav": {
       "sweep": "Sweep",
       "leads": "Leads",
-      "numbers": "Numbers"
+      "numbers": "Numbers",
+      "playbook": "Playbook"
     },
     "sign_out": "Sign out",
     "loading": "Loading...",
@@ -34,7 +36,7 @@ export const WORDS = {
     "error_bad_email": "Enter a full email address, like name@example.com.",
     "error_too_many": "Too many tries. Wait a few minutes and try again.",
     "home_title": "You're signed in",
-    "home_body": "Sweep to find businesses near you, work them in Leads, and see your totals in Numbers.",
+    "home_body": "Sweep to find businesses near you, work them in Leads, and see your totals in Numbers. The Playbook has what to say and how the sale works.",
     "signed_in_as": "Signed in as {email}"
   },
   "sweep": {
@@ -315,5 +317,12 @@ export const WORDS = {
     "paid_help": "Nic has recorded this as paid to you.",
     "follow_ups_title": "Follow-ups due",
     "follow_ups_empty": "No follow-ups due."
+  },
+  "playbook": {
+    "_source": "Written to W532 (runs/work-queue/QUEUE.md) in the voice of runs/contractor-portal/copy/W529-portal-words-brief.md, 2026-12-06",
+    "meta_title": "Playbook | Sylentt",
+    "version_line": "You're reading {version}, updated {date}.",
+    "open_all": "Show all answers",
+    "close_all": "Hide all answers"
   }
 } as const;
