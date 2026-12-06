@@ -22,6 +22,9 @@ export default function Layout({ children }: LayoutProps) {
   // their own request flow.
   const CHAT_ENABLED = false;
   const hideChat = !CHAT_ENABLED || (pathname?.startsWith('/webdesign') ?? false);
+  // The contractor portal (W529) is an installable phone app with its own header and tab bar: no site navbar, footer or
+  // back-to-top there, and no link from it into the public site.
+  const portal = pathname?.startsWith('/webdesign/rep') ?? false;
 
   return (
     <div className="flex flex-col min-h-screen">
@@ -31,12 +34,12 @@ export default function Layout({ children }: LayoutProps) {
       >
         Skip to main content
       </a>
-      <Navbar />
+      {!portal && <Navbar />}
       <main id="main-content" className="flex-grow">
         {children}
       </main>
-      <Footer />
-      <BackToTop />
+      {!portal && <Footer />}
+      {!portal && <BackToTop />}
       {!hideChat && <FloatingChatButton />}
       {!hideChat && <ChatAgent />}
     </div>

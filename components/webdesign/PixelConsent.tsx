@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { initPixel, readStoredConsent, writeStoredConsent } from './pixel';
 
@@ -12,17 +13,20 @@ import { initPixel, readStoredConsent, writeStoredConsent } from './pixel';
 // (`sylentt-smb-site-generation`), verbatim.
 export default function PixelConsent({ pixelId }: { pixelId: string }) {
   const [visible, setVisible] = useState(false);
+  // The contractor portal (W529) is a signed-in work tool, not the ad funnel: no Pixel and no consent bar there.
+  const portal = usePathname()?.startsWith('/webdesign/rep') ?? false;
 
   useEffect(() => {
+    if (portal) return;
     const stored = readStoredConsent();
     if (stored === 'granted') {
       initPixel(pixelId);
     } else if (stored === null) {
       setVisible(true);
     }
-  }, [pixelId]);
+  }, [pixelId, portal]);
 
-  if (!visible) return null;
+  if (!visible || portal) return null;
 
   const grant = () => {
     writeStoredConsent('granted');

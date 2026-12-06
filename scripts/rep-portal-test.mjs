@@ -1,0 +1,245 @@
+#!/usr/bin/env node
+/* rep-portal-test (W529): the contractor portal's pages at 360 px, in Chromium, with the reps Worker (reps.sylentt.com)
+   answered by a small stateful fake through page.route, so no real session, lead or sale is touched. The live proof,
+   against the real Worker, is worker-reps/proof/w529.mjs in sylentt-smb-site-generation.
+     npm run build && node scripts/rep-portal-test.mjs              (serves out/ on a local port)
+     node scripts/rep-portal-test.mjs --base https://sylentt.com    (the served pages; the Worker still faked)
+   Arms, each able to fail:
+     1. signed out: every page shows the sign-in form and no lead name; the sign-in posts the email;
+     2. contractor A's day at 360 px: sweep (location, list, map), add a no-listing lead (claimed), log a visit and a
+        follow-up, the walk-in build (a photo is not sent until its consent box is ticked; the attestations go with the
+        facts), the preview ready, close (band warning outside $500 to $2,000, the QR and link), confirm the owner, the
+        page flips to Paid by itself, my numbers;
+     3. contractor B sees none of A's leads, and A's lead card reads not found for B;
+     4. every page carries noindex, no site navbar or footer, and nothing wider than 360 px. */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const argBase = (() => { const i = process.argv.indexOf('--base'); return i > 0 ? process.argv[i + 1] : null; })();
+const SHOTS = (() => { const i = process.argv.indexOf('--shots'); return i > 0 ? process.argv[i + 1] : null; })();
+let bad = 0; const say = (ok, what) => { if (!ok) bad++; console.log(`${ok ? '  ok  ' : '  FAIL'} ${what}`); };
+
+function serve(dir) {
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+  return new Promise((res) => {
+    const s = http.createServer((req, rsp) => {
+      let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+      let f = path.join(dir, p);
+      if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
+      if (!fs.existsSync(f)) { rsp.writeHead(404); rsp.end('nf'); return; }
+      rsp.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(rsp);
+    }).listen(0, () => res({ s, base: `http://127.0.0.1:${s.address().port}` }));
+  });
+}
+
+/* ---- the fake Worker: two contractors, a world of leads, claims, activities, builds, sales ---- */
+function fakeWorker() {
+  const st = { leads: [], claims: [], acts: [], builds: [], sales: [], uploads: [], nid: 100, logins: [] };
+  const users = { 'cookie-a': { id: 1, email: 'a@test.example', name: 'A', role: 'contractor' }, 'cookie-b': { id: 2, email: 'b@test.example', name: 'B', role: 'contractor' } };
+  const id = () => ++st.nid;
+  const now = () => new Date().toISOString();
+  const live = (leadId) => st.claims.find((c) => c.lead_id === leadId && !c.released_at);
+  const sweepLeads = [
+    { place_id: 'p1', name: 'Fake Diner', lat: 41.2235, lng: -111.9730, rating: 4.6, reviews: 80, ease: 100, reasons: ['No website on its Google listing'] },
+    { place_id: 'p2', name: 'Fake Plumbing', lat: 41.2210, lng: -111.9760, rating: 3.9, reviews: 12, ease: 70, reasons: ['Breaks on a phone (no mobile layout)'] }
+  ];
+  async function handle(route) {
+    const req = route.request();
+    const u = new URL(req.url());
+    const p = u.pathname, m = req.method();
+    const cookie = (req.headers().cookie || '').match(/sid=([\w-]+)/)?.[1];
+    const user = users[cookie];
+    const cors = { 'access-control-allow-origin': req.headers().origin || '*', 'access-control-allow-credentials': 'true', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
+    const send = (status, body) => route.fulfill({ status, contentType: 'application/json', headers: cors, body: JSON.stringify(body) });
+    if (m === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    if (p === '/auth/login') { st.logins.push(JSON.parse(req.postData() || '{}').email); return send(200, { ok: true }); }
+    if (!user) return send(401, { ok: false, error: 'signed-out' });
+    const body = () => { try { return JSON.parse(req.postData() || '{}'); } catch { return {}; } };
+    const mineLead = (l) => l && (l.created_by === user.id || st.claims.some((c) => c.lead_id === l.id && c.user_id === user.id));
+    if (p === '/me') return send(200, { user });
+    if (p === '/auth/logout') return send(200, { ok: true });
+    if (p === '/sweep') {
+      const out = sweepLeads.map((s) => {
+        let l = st.leads.find((x) => x.place_id === s.place_id);
+        if (!l) { l = { id: id(), place_id: s.place_id, name: s.name, lat: s.lat, lng: s.lng, rating: s.rating, reviews: s.reviews, created_by: user.id }; st.leads.push(l); }
+        const c = live(l.id);
+        return { id: l.id, name: l.name, lat: l.lat, lng: l.lng, rating: l.rating, reviews: l.reviews, ease_score: s.ease, reasons: s.reasons, history: s.place_id === 'p2' ? 'Emailed a preview on 2026-10-12' : null, blocked: null, claim: c ? (c.user_id === user.id ? 'yours' : 'taken') : null, claimable: !c };
+      });
+      return send(200, { ok: true, leads: out, radius: body().radius });
+    }
+    if (p === '/leads' && m === 'POST') { const b = body(); const l = { id: id(), place_id: null, name: b.name, phone: b.phone ?? null, address: b.address ?? null, created_by: user.id }; st.leads.push(l); return send(201, { ok: true, id: l.id }); }
+    let r;
+    if ((r = p.match(/^\/leads\/(\d+)\/claim$/))) { const lid = +r[1]; const c = live(lid); if (c && c.user_id !== user.id) return send(409, { error: 'taken' }); if (!c) st.claims.push({ id: id(), lead_id: lid, user_id: user.id, claimed_at: now(), expires_at: new Date(Date.now() + 30 * 864e5).toISOString() }); return send(201, { ok: true }); }
+    if ((r = p.match(/^\/claims\/(\d+)\/release$/))) { const c = st.claims.find((x) => x.id === +r[1] && x.user_id === user.id); if (c) c.released_at = now(); return send(200, { ok: true }); }
+    if ((r = p.match(/^\/leads\/(\d+)\/activities$/))) {
+      const lid = +r[1];
+      if (!mineLead(st.leads.find((l) => l.id === lid))) return send(404, { error: 'not-found' });
+      if (m === 'POST') { const b = body(); st.acts.push({ id: id(), lead_id: lid, user_id: user.id, kind: b.kind, body: b.body ?? null, due_at: b.due_at || null, created_at: now() }); return send(201, { ok: true }); }
+      return send(200, { rows: st.acts.filter((a) => a.lead_id === lid && a.user_id === user.id).reverse() });
+    }
+    if ((r = p.match(/^\/leads\/(\d+)$/))) { const l = st.leads.find((x) => x.id === +r[1]); return mineLead(l) ? send(200, { lead: l }) : send(404, { error: 'not-found' }); }
+    if (p === '/pipeline') {
+      const rows = st.claims.filter((c) => c.user_id === user.id && !c.released_at).reverse().map((c) => {
+        const l = st.leads.find((x) => x.id === c.lead_id);
+        const b = st.builds.filter((x) => x.lead_id === l.id && x.user_id === user.id).at(-1);
+        const s = st.sales.filter((x) => x.lead_id === l.id && x.user_id === user.id).at(-1);
+        const a = st.acts.filter((x) => x.lead_id === l.id && x.user_id === user.id);
+        const last = a.at(-1);
+        return { claim_id: c.id, claimed_at: c.claimed_at, expires_at: c.expires_at, ...l, build_state: b?.state ?? null, preview_url: b?.preview_url ?? null, sale_state: s?.state ?? null, follow_up_due: last?.kind === 'follow_up' ? last.due_at : null, last_kind: last?.kind ?? null };
+      });
+      return send(200, { rows, next: null });
+    }
+    if (p === '/follow-ups') {
+      const rows = st.acts.filter((a) => a.user_id === user.id && a.kind === 'follow_up' && Date.parse(a.due_at) <= Date.now() + 864e5 && !st.acts.some((x) => x.lead_id === a.lead_id && x.user_id === user.id && x.id > a.id))
+        .map((a) => ({ ...a, name: st.leads.find((l) => l.id === a.lead_id).name }));
+      return send(200, { rows });
+    }
+    if (p === '/uploads' && m === 'POST') { if (u.searchParams.get('owner_consent') !== '1') return send(400, { error: 'owner-consent-required' }); st.uploads.push({ id: id(), lead_id: +u.searchParams.get('lead_id'), user_id: user.id }); return send(201, { ok: true }); }
+    if (p === '/uploads') return send(200, { rows: st.uploads.filter((x) => x.lead_id === +u.searchParams.get('lead_id') && x.user_id === user.id && !x.removed) });
+    if ((r = p.match(/^\/uploads\/(\d+)\/remove$/))) { const x = st.uploads.find((y) => y.id === +r[1] && y.user_id === user.id); if (x) x.removed = true; return send(200, { ok: true }); }
+    if (p === '/builds' && m === 'POST') {
+      const b = body();
+      if (b.facts && (b.facts.owner_words !== true || b.facts.no_listing !== true)) return send(400, { error: 'owner-words-unconfirmed' });
+      st.lastBuild = b; const x = { id: id(), lead_id: b.lead_id, user_id: user.id, kind: b.facts ? 'walk-in' : 'listing', state: 'fired', preview_url: null, requested_at: now() }; st.builds.push(x); return send(201, { ok: true, build: x });
+    }
+    if (p === '/builds') return send(200, { rows: st.builds.filter((x) => x.user_id === user.id).reverse(), next: null });
+    if (p === '/sales' && m === 'POST') { const b = body(); const s = { id: id(), lead_id: b.lead_id, user_id: user.id, kind: b.kind, build_fee_cents: b.fee_cents, state: 'pending', owner_confirmed_at: null }; st.sales.push(s); return send(201, { ok: true, sale: s, pay_url: `https://reps.sylentt.com/rep/pay/s${s.id}.${'x'.repeat(43)}`, link_expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); }
+    if (p === '/sales') return send(200, { rows: st.sales.filter((x) => x.user_id === user.id).reverse(), next: null });
+    if ((r = p.match(/^\/sales\/(\d+)\/confirm-owner$/))) { const s = st.sales.find((x) => x.id === +r[1] && x.user_id === user.id); if (!s) return send(404, { error: 'not-found' }); s.owner_confirmed_at = now(); return send(200, { ok: true, owner_confirmed_at: s.owner_confirmed_at }); }
+    if ((r = p.match(/^\/sales\/(\d+)$/))) { const s = st.sales.find((x) => x.id === +r[1] && x.user_id === user.id); return s ? send(200, { sale: s }) : send(404, { error: 'not-found' }); }
+    if (p === '/numbers') {
+      const paid = st.sales.filter((s) => s.user_id === user.id && s.state === 'paid');
+      return send(200, { numbers: { contacts: new Set(st.acts.filter((a) => a.user_id === user.id).map((a) => a.lead_id)).size, builds: 0, previews: st.builds.filter((b) => b.user_id === user.id && b.state === 'ready').length, sales_paid: paid.length, sales_pending: 0, fees_cents: paid.reduce((t, s) => t + s.build_fee_cents, 0),
+        commission: { held: { cents: paid.reduce((t, s) => t + s.build_fee_cents / 2, 0), n: paid.length }, payable: { cents: 0, n: 0 }, paid: { cents: 0, n: 0 } }, follow_ups_due: 0 }, guidance: { min_cents: 50000, max_cents: 200000 } });
+    }
+    return send(404, { error: 'not-found' });
+  }
+  return { st, handle };
+}
+
+const PAGES = ['', 'sweep/', 'leads/', 'lead/?id=1', 'build/?lead=1', 'close/?lead=1', 'numbers/'];
+
+async function main() {
+  let server = null, base = argBase;
+  if (!base) { const out = path.join(ROOT, 'out'); if (!fs.existsSync(out)) { console.error('no out/: run npm run build'); process.exit(2); } server = await serve(out); base = server.base; }
+  const browser = await chromium.launch();
+  const fake = fakeWorker();
+  const ctx = async (cookie) => {
+    const c = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, geolocation: { latitude: 41.2230, longitude: -111.9738 }, permissions: ['geolocation'], serviceWorkers: 'block' });
+    if (cookie) await c.addCookies([{ name: 'sid', value: cookie, domain: 'reps.sylentt.com', path: '/', secure: true, sameSite: 'None' }]);   /* the local server is another site; sylentt.com and reps.sylentt.com are one site, where the Worker's Lax cookie goes */
+    await c.route('https://reps.sylentt.com/**', fake.handle);
+    await c.route(/googletagmanager|google-analytics|facebook/, (r) => r.fulfill({ status: 204 }));
+    return c;
+  };
+  const shot = async (page, name) => { if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${name}.png`), fullPage: true }); } };
+  const wide = (page) => page.evaluate(() => document.documentElement.scrollWidth);
+
+  /* 1. signed out */
+  {
+    const c = await ctx(null); const page = await c.newPage();
+    for (const p of PAGES) {
+      await page.goto(`${base}/webdesign/rep/${p}`);
+      await page.getByTestId('signin').waitFor({ timeout: 10000 });
+      say(!(await page.content()).includes('Fake Diner'), `signed out ${p || '/'}: sign-in form, no lead`);
+    }
+    await page.fill('#email', 'a@test.example'); await page.getByRole('button', { name: 'Send sign-in link' }).click();
+    await page.getByText('Check your email').waitFor();
+    say(fake.st.logins.includes('a@test.example'), 'sign-in posts the email to /auth/login');
+    await c.close();
+  }
+
+  /* 2. A's day */
+  const A = await ctx('cookie-a'); const pa = await A.newPage();
+  await pa.goto(`${base}/webdesign/rep/`); await pa.getByTestId('signed-in-as').waitFor(); await shot(pa, '01-home-a');
+  say(await pa.locator('nav[aria-label="Main sections"] a').count() === 3, 'home: three tabs');
+  await pa.goto(`${base}/webdesign/rep/sweep/`); await pa.getByTestId('sweep-go').click();
+  await pa.getByTestId('sweep-count').waitFor();
+  say((await pa.getByTestId('sweep-card').count()) === 2, 'sweep: two ranked cards');
+  say((await pa.getByTestId('sweep-card').first().innerText()).includes('Ease 100'), 'sweep: the easiest first, with its score');
+  say((await pa.content()).includes('Emailed a preview on 2026-10-12'), 'sweep: history shown');
+  await shot(pa, '02-sweep-list');
+  await pa.getByTestId('view-map').click(); await pa.getByTestId('sweep-map').waitFor(); await shot(pa, '03-sweep-map');
+  say(await pa.locator('[data-testid="sweep-map"] a').count() === 2, 'sweep: the map plots both');
+  await pa.getByTestId('claim').first().click(); await pa.getByText('Yours').first().waitFor();
+  say(true, 'sweep: claim turns the card to Yours');
+
+  await pa.goto(`${base}/webdesign/rep/leads/`); await pa.getByTestId('leads-count').waitFor();
+  await pa.fill('#add-name', 'Fake Walk-in Barber'); await pa.fill('#add-phone', '801-555-0100');
+  await pa.getByRole('button', { name: 'Add and claim' }).click();
+  await pa.waitForURL(/\/lead\/\?id=\d+/); await pa.getByTestId('lead-name').waitFor();
+  const leadId = Number(new URL(pa.url()).searchParams.get('id'));
+  say((await pa.getByTestId('lead-name').innerText()) === 'Fake Walk-in Barber', 'walk-in lead added and claimed, card opens');
+  await pa.getByTestId('log-save').click(); await pa.getByText('Saved.').waitFor();
+  await pa.getByLabel('Follow up').check();
+  await pa.fill('#due', '2026-01-02T10:00'); await pa.fill('#note', 'Back Thursday'); await pa.getByTestId('log-save').click();
+  await pa.locator('[data-testid="history"] li').nth(1).waitFor();
+  say((await pa.getByTestId('history').innerText()).includes('Back Thursday'), 'lead card: visit and follow-up logged, history shows them');
+  await shot(pa, '04-lead-card');
+
+  await pa.getByTestId('go-build').click(); await pa.getByTestId('walkin-form').waitFor();
+  await pa.fill('#f-trade', 'barber'); await pa.fill('#f-city', 'Ogden'); await pa.fill('#f-state', 'ut'); await pa.fill('#f-services', 'Haircuts\nBeard trims');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  await pa.getByTestId('photo-input').setInputFiles({ name: 'shop.png', mimeType: 'image/png', buffer: png });
+  await pa.getByTestId('photo-send').click();
+  await pa.getByText('Tick the box before this photo is sent.').waitFor();
+  say(fake.st.uploads.length === 0, 'build: an unticked photo is not sent');
+  await pa.getByTestId('photo-consent').check(); await pa.getByTestId('photo-send').click();
+  await pa.getByTestId('photos-sent').waitFor();
+  say(fake.st.uploads.length === 1, 'build: the ticked photo is sent with owner_consent=1');
+  await shot(pa, '05-build-form');
+  await pa.getByTestId('attest-owner').check(); await pa.getByTestId('attest-nolisting').check();
+  await pa.getByTestId('build-submit').click(); await pa.getByTestId('build-done').waitFor();
+  const f = fake.st.lastBuild?.facts || {};
+  say(f.owner_words === true && f.no_listing === true && f.state === 'UT' && f.services?.length === 2, 'build: the facts carry both attestations, the state upper-cased, services as a list');
+  await shot(pa, '06-build-done');
+
+  fake.st.builds.find((b) => b.lead_id === leadId).state = 'ready';
+  fake.st.builds.find((b) => b.lead_id === leadId).preview_url = 'https://fake-walkin-barber-ogden-ut.webdesign.sylentt.com';
+  await pa.goto(`${base}/webdesign/rep/lead/?id=${leadId}`); await pa.getByTestId('preview-link').waitFor();
+  say((await pa.getByTestId('build-state').innerText()) === 'Preview ready', 'lead card: preview ready with its link');
+  await pa.getByTestId('go-close').click(); await pa.getByTestId('close-form').waitFor();
+  await pa.fill('[data-testid="fee"]', '300');
+  say((await pa.content()).includes('$300 is outside the usual $500 to $2,000'), 'close: band warning below $500');
+  await pa.fill('[data-testid="fee"]', '750');
+  say(!(await pa.content()).includes('is outside the usual'), 'close: no warning inside the band');
+  await pa.getByTestId('make-link').click(); await pa.locator('[data-testid="qr"] svg').waitFor();
+  say((await pa.getByTestId('pay-url').inputValue()).startsWith('https://reps.sylentt.com/rep/pay/s'), 'close: the QR and the pay link');
+  await shot(pa, '07-close-qr');
+  await pa.getByTestId('confirm-owner').click(); await pa.getByTestId('confirmed').waitFor();
+  say(true, 'close: Confirm I met the owner, recorded');
+  fake.st.sales.find((s) => s.lead_id === leadId).state = 'paid';
+  await pa.getByTestId('paid').waitFor({ timeout: 12000 });
+  say(true, 'close: the page flips to Paid by itself');
+  await shot(pa, '08-close-paid');
+  await pa.goto(`${base}/webdesign/rep/numbers/`); await pa.getByTestId('n-held').waitFor();
+  say((await pa.getByTestId('n-held').innerText()) === '$375' && (await pa.getByTestId('n-sales').innerText()) === '1', 'numbers: one sale, $375 held');
+  await shot(pa, '09-numbers');
+  await pa.goto(`${base}/webdesign/rep/leads/`); await pa.getByTestId('lead-row').first().waitFor();
+  await pa.getByRole('button', { name: 'Sold' }).click();
+  say((await pa.getByTestId('leads-list').innerText()).includes('Fake Walk-in Barber') && (await pa.getByTestId('lead-row').count()) === 1, 'leads: Sold filter shows the sale');
+  await shot(pa, '10-leads');
+
+  /* 3. B */
+  const B = await ctx('cookie-b'); const pb = await B.newPage();
+  await pb.goto(`${base}/webdesign/rep/leads/`); await pb.getByTestId('leads-count').waitFor();
+  say(!(await pb.content()).includes('Fake Walk-in Barber'), 'B: none of A\'s leads in Leads');
+  await pb.goto(`${base}/webdesign/rep/lead/?id=${leadId}`); await pb.getByText("This lead isn't yours, or it doesn't exist.").waitFor();
+  say(!(await pb.content()).includes('Fake Walk-in Barber'), 'B: A\'s lead card reads not found');
+
+  /* 4. noindex, no site chrome, nothing wider than 360 px */
+  for (const p of PAGES.map((x) => x.replace('id=1', `id=${leadId}`).replace('lead=1', `lead=${leadId}`))) {
+    await pa.goto(`${base}/webdesign/rep/${p}`); await pa.waitForLoadState('networkidle');
+    const robots = await pa.locator('meta[name="robots"]').getAttribute('content');
+    const w = await wide(pa);
+    say(/noindex/.test(robots || '') && (await pa.locator('footer').count()) === 0 && w <= 360, `${p || '/'}: noindex, no site footer, ${w}px wide`);
+  }
+  await browser.close(); server?.s.close();
+  console.log(bad ? `rep-portal-test: ${bad} FAILED` : 'rep-portal-test: all arms pass');
+  process.exit(bad ? 1 : 0);
+}
+main().catch((e) => { console.error(e); process.exit(1); });
