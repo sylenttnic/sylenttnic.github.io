@@ -72,11 +72,11 @@ export default function Portal({ tab, children }: { tab: Tab; children: (me: Me)
   return (
     <div className="mx-auto flex min-h-screen max-w-xl flex-col bg-paper text-[17px] leading-relaxed text-[#2b2620]">
       <header className="flex items-center justify-between border-b border-border px-4 py-2">
-        <a href="/webdesign/rep/" className="font-bold text-ink min-h-[44px] inline-flex items-center">{W.app.name}</a>
+        <a href="/webdesign/rep/" className="min-w-0 font-bold text-ink min-h-[44px] inline-flex items-center">{W.app.name}</a>
         {me ? (
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {/* W547: his first name on every page; shown only when one is set */}
-            {firstNameOf(me) ? <span className="max-w-[8rem] truncate text-[15px] font-semibold text-ink" data-testid="signed-in-name"><span className="sr-only">{withName(W.app.signed_in_aria, firstNameOf(me))}</span><span aria-hidden="true">{withName(W.app.signed_in_label, firstNameOf(me))}</span></span> : null}
+            {firstNameOf(me) ? <span className="max-w-[11rem] truncate whitespace-nowrap text-[15px] font-semibold text-ink" data-testid="signed-in-name"><span className="sr-only">{withName(W.app.signed_in_aria, firstNameOf(me))}</span><span aria-hidden="true">{withName(W.app.signed_in_label, firstNameOf(me))}</span></span> : null}
             <Btn kind="quiet" onClick={signOut} data-testid="signout">{W.app.sign_out}</Btn>
           </div>
         ) : null}
