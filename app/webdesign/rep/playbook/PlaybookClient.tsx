@@ -1,7 +1,7 @@
 'use client';
 
 // The Playbook (W532, owner-decisions row 135 and Nic's words in W532): the contractor's sales playbook,
-// runs/sales/field-sales-kit.md in sylentt-smb-site-generation, rendered when the reps Worker is built and served by it
+// the sales kit (its contractor-facing part: W545 drops its reviewer-only footer), rendered when the reps Worker is built and served by it
 // (GET /playbook) only to a signed-in contractor or admin. This page holds none of the kit: a signed-out visitor gets the
 // sign-in and no word of it. The Worker's build fails if its rendering and the kit differ (worker-reps/scripts/playbook.mjs).
 // The HTML is the Worker's own rendering of a trunk file, every character of the kit escaped before any tag is added.
@@ -10,7 +10,7 @@ import Portal, { Btn, Notice } from '../Portal';
 import { api, errorWords, fill, W } from '../lib';
 
 const P = W.playbook;
-type Playbook = { version: string; date: string; sha256: string; source: string; html: string };
+type Playbook = { version: string; date: string; html: string };
 
 // Read on a phone at 360 px: Part 2's lines (blockquote.say) large enough to read aloud, tables that wrap, Q&A that folds.
 const KIT = [
@@ -47,7 +47,7 @@ function Kit() {
       {!pb && !err ? <p role="status">{W.app.loading}</p> : null}
       {pb ? (
         <>
-          <p className="text-[15px] font-semibold text-muted" data-testid="playbook-version" data-sha256={pb.sha256}>{fill(P.version_line, { version: pb.version, date: pb.date })}</p>
+          <p className="text-[15px] font-semibold text-muted" data-testid="playbook-version">{fill(P.version_line, { version: pb.version, date: pb.date })}</p>
           <div ref={box} className={KIT} data-testid="playbook-kit" dangerouslySetInnerHTML={{ __html: pb.html }} />
           <div className="sticky bottom-24 flex justify-end gap-2">
             <Btn kind="secondary" className="shadow" onClick={() => fold(true)} data-testid="open-all">{P.open_all}</Btn>

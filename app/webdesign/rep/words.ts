@@ -1,10 +1,10 @@
 // The contractor portal's words (W529, owner-decisions row 135): written by the copywriter, verbatim from
 // runs/contractor-portal/copy/W529-portal-words.json in sylentt-smb-site-generation (brief: W529-portal-words-brief.md beside it).
 // W532's words (nav.playbook, signin.home_body, playbook.*) are verbatim from runs/contractor-portal/copy/W532-playbook-words.json.
-// Edit through the copywriter, never inline. These pages carry no customer-facing words: the owner only sees Stripe's
+// W545: the JSON files' "_source" notes are not copied here, because this object is served to the contractor's browser
+// and a contractor reads nothing about the backend. Edit through the copywriter, never inline. These pages carry no customer-facing words: the owner only sees Stripe's
 // Checkout, whose words are worker-reps/copy/checkout.json (decision-critic reviewed).
 export const WORDS = {
-  "_source": "Written to runs/contractor-portal/copy/W529-portal-words-brief.md (W529, owner-decisions row 135), 2026-12-06",
   "app": {
     "name": "Sylentt field portal",
     "short_name": "Sylentt",
@@ -319,7 +319,6 @@ export const WORDS = {
     "follow_ups_empty": "No follow-ups due."
   },
   "playbook": {
-    "_source": "Written to W532 (runs/work-queue/QUEUE.md) in the voice of runs/contractor-portal/copy/W529-portal-words-brief.md, 2026-12-06",
     "meta_title": "Playbook | Sylentt",
     "version_line": "You're reading {version}, updated {date}.",
     "open_all": "Show all answers",
