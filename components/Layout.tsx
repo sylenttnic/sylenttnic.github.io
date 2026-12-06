@@ -24,7 +24,8 @@ export default function Layout({ children }: LayoutProps) {
   const hideChat = !CHAT_ENABLED || (pathname?.startsWith('/webdesign') ?? false);
   // The contractor portal (W529) is an installable phone app with its own header and tab bar: no site navbar, footer or
   // back-to-top there, and no link from it into the public site.
-  const portal = pathname?.startsWith('/webdesign/rep') ?? false;
+  // Nic's admin pages (W530) are the same kind of signed-in tool.
+  const portal = /^\/webdesign\/(rep|admin)(\/|$)/.test(pathname ?? '');
 
   return (
     <div className="flex flex-col min-h-screen">

@@ -13,8 +13,8 @@ import { initPixel, readStoredConsent, writeStoredConsent } from './pixel';
 // (`sylentt-smb-site-generation`), verbatim.
 export default function PixelConsent({ pixelId }: { pixelId: string }) {
   const [visible, setVisible] = useState(false);
-  // The contractor portal (W529) is a signed-in work tool, not the ad funnel: no Pixel and no consent bar there.
-  const portal = usePathname()?.startsWith('/webdesign/rep') ?? false;
+  // The contractor portal (W529) and Nic's admin pages (W530) are signed-in work tools, not the ad funnel: no Pixel and no consent bar there.
+  const portal = /^\/webdesign\/(rep|admin)(\/|$)/.test(usePathname() ?? '');
 
   useEffect(() => {
     if (portal) return;
