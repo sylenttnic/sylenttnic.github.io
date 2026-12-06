@@ -32,14 +32,15 @@ function Plot({ from, radius, leads }: { from: Point; radius: number; leads: Lea
             <text x={C + 4} y={C - R * f + 14} fontSize="12" fill="#4a4f55">{fill(S.map_ring, { d: meters(radius * f) })}</text>
           </g>
         ))}
-        <circle cx={C} cy={C} r={7} fill="#C84B31" />
-        <text x={C + 10} y={C + 4} fontSize="13" fontWeight="700" fill="#1E2E3D">{S.map_you}</text>
         {pts.map(({ l, x, y }) => (
           <a key={l.id} href={`#lead-${l.id}`} aria-label={l.name}>
-            <circle cx={x} cy={y} r={9} fill={easeTone(l.ease_score)} stroke="#fff" strokeWidth="2" />
-            <text x={x} y={y + 4} fontSize="10" fontWeight="700" textAnchor="middle" fill="#fff" aria-hidden="true">{l.ease_score ?? ''}</text>
+            <circle cx={x} cy={y} r={12} fill={easeTone(l.ease_score)} stroke="#fff" strokeWidth="2" />
+            <text x={x} y={y + 3.5} fontSize="9.5" fontWeight="700" textAnchor="middle" fill="#fff" aria-hidden="true">{l.ease_score ?? ''}</text>
           </a>
         ))}
+        {/* drawn last, so a business at his own spot never hides where he is */}
+        <circle cx={C} cy={C} r={7} fill="#C84B31" stroke="#fff" strokeWidth="2" />
+        <text x={C + 11} y={C - 9} fontSize="13" fontWeight="700" fill="#1E2E3D" stroke="#fff" strokeWidth="3" paintOrder="stroke">{S.map_you}</text>
       </svg>
     </figure>
   );
