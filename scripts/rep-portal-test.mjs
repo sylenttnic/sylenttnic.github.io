@@ -109,7 +109,7 @@ export function fakeWorker() {
       st.lastBuild = b; const x = { id: id(), lead_id: b.lead_id, user_id: user.id, kind: b.facts ? 'walk-in' : 'listing', state: 'fired', preview_url: null, requested_at: now() }; st.builds.push(x); return send(201, { ok: true, build: x });
     }
     if (p === '/builds') return send(200, { rows: st.builds.filter((x) => x.user_id === user.id).reverse(), next: null });
-    if (p === '/sales' && m === 'POST') { const b = body(); const s = { id: id(), lead_id: b.lead_id, user_id: user.id, kind: b.kind, build_fee_cents: b.fee_cents, state: 'pending', owner_confirmed_at: null }; st.sales.push(s); return send(201, { ok: true, sale: s, pay_url: `https://reps.sylentt.com/rep/pay/s${s.id}.${'x'.repeat(43)}`, link_expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); }
+    if (p === '/sales' && m === 'POST') { const b = body(); if (![1, 2, 3].includes(b.design)) return send(409, { error: 'design-first' }); const s = { id: id(), lead_id: b.lead_id, user_id: user.id, kind: b.kind, build_fee_cents: b.fee_cents, design: b.design, state: 'pending', owner_confirmed_at: null }; st.sales.push(s); return send(201, { ok: true, sale: s, pay_url: `https://reps.sylentt.com/rep/pay/s${s.id}.${'x'.repeat(43)}`, link_expires_at: new Date(Date.now() + 7 * 864e5).toISOString() }); }
     if (p === '/sales') return send(200, { rows: st.sales.filter((x) => x.user_id === user.id).reverse(), next: null });
     if ((r = p.match(/^\/sales\/(\d+)\/confirm-owner$/))) { const s = st.sales.find((x) => x.id === +r[1] && x.user_id === user.id); if (!s) return send(404, { error: 'not-found' }); s.owner_confirmed_at = now(); return send(200, { ok: true, owner_confirmed_at: s.owner_confirmed_at }); }
     if ((r = p.match(/^\/sales\/(\d+)$/))) { const s = st.sales.find((x) => x.id === +r[1] && x.user_id === user.id); return s ? send(200, { sale: s }) : send(404, { error: 'not-found' }); }
@@ -216,8 +216,14 @@ async function main() {
   say((await pa.content()).includes('$300 is outside the usual $500 to $2,000'), 'close: band warning below $500');
   await pa.fill('[data-testid="fee"]', '750');
   say(!(await pa.content()).includes('is outside the usual'), 'close: no warning inside the band');
+  /* W557: no link until the design the owner chose is picked; each option opens that design */
+  await pa.getByTestId('make-link').click();
+  say((await pa.content()).includes('Pick the design the owner chose.') && !fake.st.sales.some((x) => x.lead_id === leadId), 'close: no design picked, no sale and the screen says why');
+  say((await pa.getByTestId('design-see-2').getAttribute('href')) === 'https://fake-walkin-barber-ogden-ut.webdesign.sylentt.com/v2/' && (await pa.getByTestId('design-see-1').getAttribute('href')) === 'https://fake-walkin-barber-ogden-ut.webdesign.sylentt.com/', 'close: each design option opens that design of the preview');
+  await pa.getByTestId('design-2').check();
   await pa.getByTestId('make-link').click(); await pa.locator('[data-testid="qr"] svg').waitFor();
   say((await pa.getByTestId('pay-url').inputValue()).startsWith('https://reps.sylentt.com/rep/pay/s'), 'close: the QR and the pay link');
+  say(fake.st.sales.find((x) => x.lead_id === leadId)?.design === 2, 'close: the sale records the design picked (2)');
   await shot(pa, '07-close-qr');
   await pa.getByTestId('confirm-owner').click(); await pa.getByTestId('confirmed').waitFor();
   say(true, 'close: Confirm I met the owner, recorded');

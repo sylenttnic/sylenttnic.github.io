@@ -3,7 +3,9 @@
 // Close (PLAN section 1, steps 6 and 7; W526): plan or outright, the build fee he types (warned outside the guidance band,
 // never blocked: row 135 (2)), then the pay link as a QR code for the owner's own phone, with copy, text and share; the
 // state polls until Paid; and "Confirm I met the owner" (row 135 (11)). The link is shared bare: no words go to the owner
-// from here (the owner reads only Stripe's Checkout, whose words are worker-reps/copy/checkout.json).
+// from here (the owner reads only Stripe's Checkout, whose words are worker-reps/copy/checkout.json). W557: the Close also
+// records which of the preview's designs the owner chose, so the site's code can be handed over (a preview has three designs,
+// design N at /vN/); each option links to that design so he can check with the owner.
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import Portal, { Btn, Notice, Field, inputCls } from '../Portal';
@@ -35,6 +37,8 @@ function Close() {
   const [link, setLink] = useState<Link | null>(null);
   const [kind, setKind] = useState<'plan' | 'outright'>('plan');
   const [fee, setFee] = useState('');
+  const [design, setDesign] = useState<number | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -45,6 +49,8 @@ function Close() {
       try {
         const n = await api<{ guidance: { min_cents: number; max_cents: number } }>('/numbers');
         setBand(n.guidance);
+        const builds = await allRows<{ lead_id: number; state: string; preview_url: string | null }>('/builds');
+        setPreview(builds.find((b) => b.lead_id === leadId && b.state === 'ready' && b.preview_url)?.preview_url ?? null);
         const s = (await allRows<Sale>('/sales')).filter((x) => x.lead_id === leadId && (x.state === 'pending' || x.state === 'paid'));
         setSale(s[0] ?? null);
       } catch (e) { setErr(closeErr(e)); setSale(null); }
@@ -65,9 +71,10 @@ function Close() {
   const make = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(null);
     if (!Number.isFinite(cents) || cents < 100) { setErr(K.errors['bad-fee']); return; }
+    if (!design) { setErr(K.errors['design-first']); return; }
     setBusy(true);
     try {
-      const j = await api<{ sale: Sale; pay_url: string; link_expires_at: string }>('/sales', { body: { lead_id: leadId, kind, fee_cents: cents } });
+      const j = await api<{ sale: Sale; pay_url: string; link_expires_at: string }>('/sales', { body: { lead_id: leadId, kind, fee_cents: cents, design } });
       setSale({ ...j.sale, lead_id: leadId, owner_confirmed_at: null });
       setLink({ url: j.pay_url, until: j.link_expires_at });
     } catch (x) { setErr(closeErr(x)); }
@@ -105,6 +112,19 @@ function Close() {
                 <input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="mt-1 h-5 w-5 shrink-0 accent-[#1E2E3D]" data-testid={`kind-${k}`} />
                 <span><span className="block font-bold text-ink">{k === 'plan' ? K.plan_label : K.outright_label}</span><span className="block text-[15px]">{k === 'plan' ? K.plan_desc : K.outright_desc}</span></span>
               </label>
+            ))}
+          </fieldset>
+          <fieldset className="flex flex-col gap-2" aria-describedby="design-help">
+            <legend className="mb-1 font-semibold text-ink">{K.design_label}</legend>
+            <p id="design-help" className="text-[15px]">{K.design_help}</p>
+            {[1, 2, 3].map((n) => (
+              <div key={n} className={`flex items-center justify-between gap-3 rounded-lg border-2 p-3 ${design === n ? 'border-ink bg-surface' : 'border-[#C9C2B6] bg-white'}`}>
+                <label className="flex min-h-[44px] flex-1 cursor-pointer items-center gap-3">
+                  <input type="radio" name="design" value={n} checked={design === n} onChange={() => setDesign(n)} className="h-5 w-5 shrink-0 accent-[#1E2E3D]" data-testid={`design-${n}`} />
+                  <span className="font-bold text-ink">{fill(K.design_option, { n: String(n) })}</span>
+                </label>
+                {preview ? <a href={`${preview.replace(/\/$/, '')}${n === 1 ? '/' : `/v${n}/`}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center font-semibold text-ink underline underline-offset-4" data-testid={`design-see-${n}`}>{K.design_see}</a> : null}
+              </div>
             ))}
           </fieldset>
           <Field id="fee" label={K.fee_label} help={K.fee_help}>

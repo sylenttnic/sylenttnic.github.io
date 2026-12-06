@@ -337,6 +337,10 @@ export const WORDS = {
     "plan_desc": "Build fee today, then $50.00 a month with the first month free, for 12 months. Build fee refundable on request within 14 days.",
     "outright_label": "Outright",
     "outright_desc": "Build fee only, no monthly charge, not refundable. Code handed over once paid, with a 30-day warranty on defects.",
+    "design_label": "Which design did the owner choose?",
+    "design_help": "Their site is built from the design they pick. Ask them if you're not sure.",
+    "design_option": "Design {n}",
+    "design_see": "See it",
     "fee_label": "Build fee ($)",
     "fee_help": "You set it. Your commission is a share of it.",
     "band_warning": "{fee} is outside the usual {min} to {max}. You can still go ahead.",
@@ -365,7 +369,9 @@ export const WORDS = {
       "claim-first": "Claim this business first.",
       "bad-fee": "Enter the build fee in dollars, for example 800.",
       "blocked": "This business can't be claimed, so it can't be sold.",
-      "sale-paid": "Already paid. No new link needed."
+      "sale-paid": "Already paid. No new link needed.",
+      "design-first": "Pick the design the owner chose.",
+      "bad-design": "Pick the design the owner chose."
     }
   },
   "numbers": {
