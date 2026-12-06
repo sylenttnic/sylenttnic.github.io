@@ -7,8 +7,8 @@
 // Checkout, whose words are worker-reps/copy/checkout.json (decision-critic reviewed).
 export const WORDS = {
   "app": {
-    "name": "Sylentt field portal",
-    "short_name": "Sylentt",
+    "name": "Sylentt Web Design field portal",
+    "short_name": "Sylentt Web Design",
     "description": "Find nearby businesses, track your leads, build previews and close sales from your phone.",
     "nav_label": "Main sections",
     "nav": {
@@ -26,7 +26,7 @@ export const WORDS = {
     "signed_out_again": "You've been signed out. Sign in again to keep going."
   },
   "signin": {
-    "meta_title": "Sign in | Sylentt",
+    "meta_title": "Sign in | Sylentt Web Design",
     "title": "Sign in",
     "body": "Enter the email address Nic invited. We'll email you a link to sign in.",
     "email_label": "Email address",
@@ -41,7 +41,7 @@ export const WORDS = {
     "signed_in_as": "Signed in as {email}"
   },
   "sweep": {
-    "meta_title": "Sweep | Sylentt",
+    "meta_title": "Sweep | Sylentt Web Design",
     "title": "Sweep",
     "intro": "Find businesses around where you're standing, easiest sales first.",
     "location_why": "Your phone will ask for your location once. It's used only for this search and isn't stored.",
@@ -81,7 +81,7 @@ export const WORDS = {
     "directions": "Directions",
     "blocked": {
       "suppressed": "Can't be claimed: asked not to be contacted",
-      "client": "Can't be claimed: already a Sylentt client",
+      "client": "Can't be claimed: already a Sylentt Web Design client",
       "forgotten": "Can't be claimed: asked to be forgotten",
       "other": "Can't be claimed"
     },
@@ -90,7 +90,7 @@ export const WORDS = {
     "error_taken": "Someone else claimed this a moment ago."
   },
   "leads": {
-    "meta_title": "Leads | Sylentt",
+    "meta_title": "Leads | Sylentt Web Design",
     "title": "Leads",
     "filters_label": "Show",
     "filters": {
@@ -125,7 +125,7 @@ export const WORDS = {
     "add_error_name": "Enter the business name."
   },
   "lead": {
-    "meta_title": "Lead | Sylentt",
+    "meta_title": "Lead | Sylentt Web Design",
     "not_found": "This lead isn't yours, or it doesn't exist.",
     "call": "Call",
     "website": "Their website",
@@ -242,7 +242,7 @@ export const WORDS = {
     "as_of_none": "Can't reach the office right now. Showing what the portal has saved. Newer details show up once it's back."
   },
   "build": {
-    "meta_title": "Build | Sylentt",
+    "meta_title": "Build | Sylentt Web Design",
     "title": "Build their site",
     "listing_body": "One tap builds it from its Google listing. The preview shows no price. It takes about 10 minutes, and you'll get an email when it's ready or if it couldn't be built.",
     "listing_button": "Build their site",
@@ -326,7 +326,7 @@ export const WORDS = {
     }
   },
   "close": {
-    "meta_title": "Close the sale | Sylentt",
+    "meta_title": "Close the sale | Sylentt Web Design",
     "title": "Close the sale",
     "kind_label": "What they're buying",
     "plan_label": "Plan",
@@ -365,7 +365,7 @@ export const WORDS = {
     }
   },
   "numbers": {
-    "meta_title": "My numbers | Sylentt",
+    "meta_title": "My numbers | Sylentt Web Design",
     "title": "My numbers",
     "period": "All time",
     "contacts": "Businesses contacted",
@@ -383,7 +383,7 @@ export const WORDS = {
     "follow_ups_empty": "No follow-ups due."
   },
   "playbook": {
-    "meta_title": "Playbook | Sylentt",
+    "meta_title": "Playbook | Sylentt Web Design",
     "version_line": "You're reading {version}, updated {date}.",
     "open_all": "Show all answers",
     "close_all": "Hide all answers"
