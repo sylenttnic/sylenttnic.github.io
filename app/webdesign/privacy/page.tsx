@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
       </div>
       <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-ink mb-2">Privacy Policy</h1>
       <p className="text-sm text-ink/60 pb-6 mb-8 border-b border-border">
-        Sylentt Partners LLC &middot; Effective 2 December 2026
+        Sylentt Partners LLC &middot; Effective 7 December 2026
       </p>
 
       <p className="text-lg text-ink/90 mb-8">
@@ -78,6 +78,8 @@ export default function PrivacyPolicy() {
             <li><strong>GitHub</strong>: storing our own records, including the information in section 1, your site&apos;s files, and the change requests and photos you send us</li>
             <li><strong>Resend</strong>: sending our emails about your account and site (sign-in links, the email that confirms you control your business&apos;s address, and account notices), our replies to a business that asked for a preview on our page, and forwarding messages sent through your site&apos;s contact form to you</li>
             <li><strong>Web3Forms</strong>: delivery of contact form submissions</li>
+            <li><strong>Google Search Console</strong>: helping a site we look after show up in Google search once it is live. We put a small verification file on the site, add the site to Search Console in our Google account, send Google the address of the site&apos;s sitemap (its list of pages), and then check from time to time over about four weeks whether Google has put the home page in its search index. Google is sent the site&apos;s public web addresses and nothing else. Google then reads the site&apos;s public pages, as it does for any public website. Our Search Console account then holds the site&apos;s address, a record that we are a verified owner of it, and Google&apos;s figures for it (the searches it appeared in, the clicks, and whether its pages are in Google&apos;s index).</li>
+            <li><strong>IndexNow</strong>: telling search engines that take part in it, such as Bing, that a site we look after is live. We put a key file on the site and send IndexNow the site&apos;s home page address and that key, and nothing else; IndexNow passes the address on to the search engines that take part. Neither service is used for a website preview.</li>
             <li><strong>Instantly</strong> and <strong>Google Workspace</strong>: sending and receiving email</li>
             <li><strong>HubSpot</strong>: keeping track of conversations</li>
             <li><strong>Meta</strong> (Facebook): measuring and improving our own ads on our web design pages, only once you click OK on the notice described in section 8</li>
