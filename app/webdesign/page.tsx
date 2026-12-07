@@ -47,7 +47,7 @@ export const metadata: Metadata = {
 const whatYouGetCards = [
   {
     title: 'A design made for you',
-    text: 'Layout, type and colour chosen for your trade and the impression you need to make in the first three seconds.',
+    text: 'Layout, type and colour chosen for your trade and the impression you need to make in the first three seconds. Where your open days keep different hours, your site can set them out one row per day, with today\'s row marked, going by the day in your own time zone.',
   },
   {
     title: 'Every word written for you',
