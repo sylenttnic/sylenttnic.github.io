@@ -1,8 +1,8 @@
 'use client';
 
 // Leads and sales (W530; PLAN section 2): everything, filterable by contractor (GET /admin/leads, /admin/sales). Refund
-// (POST /sales/:id/refund, W527) shows only on a paid plan sale inside its refund window; the Worker decides again and
-// refuses outside it, so the button's absence is the page's courtesy, never the control.
+// (POST /sales/:id/refund, W527) shows on every paid plan sale and asks the day the customer asked (W570 CF2): the Worker
+// judges the 14 days at that day, not at the click, and refuses outside them, so the button is never the control.
 import { useCallback, useEffect, useState } from 'react';
 import Shell, { Btn, Card, ContractorSelect, Failed, Field, H1, Loading, Notice, inputCls } from '../Shell';
 import { api, A, date, dollars, errorWords, fill, type Person } from '../lib';
@@ -11,16 +11,21 @@ const S = A.sales;
 type Lead = { id: number; name: string; trade: string | null; claimed_by: number | null; expires_at: string | null; last_activity_at: string | null; sales_paid: number };
 type Sale = { id: number; lead_name: string; business_id: string | null; user_id: number; kind: 'plan' | 'outright'; build_fee_cents: number; state: string; paid_at: string | null; refund_window_ends_at: string | null; commission_cents: number | null; commission_state: string | null; refundable: boolean };
 const STATES = ['pending', 'paid', 'refunded', 'void'] as const;
-const REFUND_ERR = { 'refund-window-closed': S.error_refund_window, 'refund-plan-only': S.error_refund_kind, 'sale-pending': S.error_refund_state, 'sale-refunded': S.error_refund_state, 'sale-void': S.error_refund_state, stripe: S.error_stripe };
+const today = () => new Date().toISOString().slice(0, 10);
+const REFUND_ERR = { 'bad-requested-at': S.error_requested_at, 'refund-window-closed': S.error_refund_window, 'refund-plan-only': S.error_refund_kind, 'sale-pending': S.error_refund_state, 'sale-refunded': S.error_refund_state, 'sale-void': S.error_refund_state, stripe: S.error_stripe };
 
 function SaleCard({ s, person, reload }: { s: Sale; person: string; reload: () => void }) {
   const [ask, setAsk] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [asked, setAsked] = useState(today());
   const [msg, setMsg] = useState<{ tone: 'good' | 'error'; text: string } | null>(null);
   const name = s.lead_name || s.business_id || `#${s.id}`;
   const refund = async () => {
     setBusy(true); setMsg(null);
-    try { await api(`/sales/${s.id}/refund`, { method: 'POST' }); setMsg({ tone: 'good', text: fill(S.refunded, { name }) }); setAsk(false); reload(); }
+    /* the start of the day they asked, never before the payment nor after now (the Worker refuses either) */
+    const day = Date.parse(`${asked}T00:00:00Z`), paid = s.paid_at ? Date.parse(s.paid_at) : NaN;
+    const at = Math.min(Date.now(), Number.isFinite(paid) ? Math.max(day, paid) : day);
+    try { await api(`/sales/${s.id}/refund`, { method: 'POST', body: { requested_at: new Date(Number.isFinite(at) ? at : Date.now()).toISOString() } }); setMsg({ tone: 'good', text: fill(S.refunded, { name }) }); setAsk(false); reload(); }
     catch (x) { setMsg({ tone: 'error', text: errorWords(x, REFUND_ERR) }); }
     setBusy(false);
   };
@@ -32,11 +37,13 @@ function SaleCard({ s, person, reload }: { s: Sale; person: string; reload: () =
       {s.paid_at ? <p className="text-[15px]">{fill(S.sale_paid_on, { date: date(s.paid_at) })}</p> : null}
       {s.kind === 'plan' && s.state === 'paid' ? <p className="text-[15px]">{s.refundable && s.refund_window_ends_at ? fill(S.sale_window_ends, { date: date(s.refund_window_ends_at) }) : S.sale_window_closed}</p> : null}
       <p className="text-[15px]">{s.commission_cents != null ? `${fill(S.sale_commission, { amount: dollars(s.commission_cents) })} · ${cstate}` : S.commission_none}</p>
-      {s.refundable && !ask ? <Btn kind="secondary" className="mt-2 self-start" onClick={() => setAsk(true)} data-testid={`refund-${s.id}`}>{S.refund}</Btn> : null}
-      {s.refundable && ask ? (
+      {s.kind === 'plan' && s.state === 'paid' && !ask ? <Btn kind="secondary" className="mt-2 self-start" onClick={() => setAsk(true)} data-testid={`refund-${s.id}`}>{S.refund}</Btn> : null}
+      {s.kind === 'plan' && s.state === 'paid' && ask ? (
         <div role="alertdialog" aria-labelledby={`rq-${s.id}`} className="mt-2 flex flex-col gap-2 rounded-lg border-2 border-[#A53C26] p-3">
           <p id={`rq-${s.id}`} className="font-bold text-ink">{S.refund_confirm_title}</p>
           <p>{fill(S.refund_confirm_body, { name, amount: dollars(s.build_fee_cents) })}</p>
+          <Field id={`rq-asked-${s.id}`} label={S.refund_asked_label}><input id={`rq-asked-${s.id}`} type="date" value={asked} max={today()} min={s.paid_at ? s.paid_at.slice(0, 10) : undefined} onChange={(e) => setAsked(e.target.value)} className={inputCls} data-testid={`refund-asked-${s.id}`} /></Field>
+          <p className="text-[15px]">{S.refund_asked_help}</p>
           <div className="flex gap-2"><Btn onClick={refund} disabled={busy} data-testid={`refund-yes-${s.id}`}>{busy ? S.refunding : S.refund_confirm}</Btn><Btn kind="secondary" onClick={() => setAsk(false)}>{A.app.cancel}</Btn></div>
         </div>
       ) : null}

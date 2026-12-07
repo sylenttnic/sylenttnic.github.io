@@ -175,9 +175,12 @@ export const WORDS = {
     "refund_confirm_title": "Refund this sale?",
     "refund_confirm_body": "Refund {amount} to {name}? This cancels the plan at once and the site comes down. The contractor's commission is voided and the code is never handed over. This can't be undone.",
     "refund_confirm": "Yes, refund",
+    "refund_asked_label": "Day the customer asked for the refund",
+    "refund_asked_help": "The 14 days are counted to the day they asked, not to today.",
     "refunding": "Refunding...",
     "refunded": "Refunded {name}.",
-    "error_refund_window": "The refund window has closed. A refund now is done by hand in Stripe.",
+    "error_refund_window": "They asked after the 14 days. A refund now is done by hand in Stripe.",
+    "error_requested_at": "That day is before the sale was paid or after today.",
     "error_refund_kind": "An outright sale can't be refunded here.",
     "error_refund_state": "Only a paid sale can be refunded.",
     "error_stripe": "Stripe didn't complete the refund. Try again."
