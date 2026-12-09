@@ -118,6 +118,25 @@ export default function Footer() {
               </>
             )}
           </p>
+          {/* The main site's own policies. /webdesign/ pages show theirs in
+              the row above instead, so these links stay off those pages. */}
+          {!isWebDesign && (
+            <p>
+              <Link
+                href="/terms/"
+                className="rounded-sm underline-offset-4 transition-colors hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+              >
+                Terms of Service
+              </Link>
+              {" "}&middot;{" "}
+              <Link
+                href="/privacy/"
+                className="rounded-sm underline-offset-4 transition-colors hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
+              >
+                Privacy Policy
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </footer>

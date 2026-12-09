@@ -54,6 +54,12 @@ Past results from IT teams Nic has led (results, not a promise for any client):
 
 Part-time technology lead (fractional CTO) for edZOOcation (https://edzoocation.com/), an online education company. Their team was losing about 8 hours a week to manual order work. Nic fixed the process, handed it to their team, and now leads their technology part-time.
 
+## Terms and privacy
+
+Paid work is under the Terms of Service at https://sylentt.com/terms/, which every signed agreement includes; a signed agreement wins where it differs. The client keeps final authority over every decision, and Nic makes changes in the client's systems or spends its money only with written approval. Client information stays confidential and inside the client's systems, goes only into AI tools on business plans that do not train on it (sensitive data not at all), and is deleted within 10 business days after the work ends. Meetings are recorded only when everyone agrees. Everything Nic produces belongs to the client. Monthly plans end on 30 days' written notice; invoices are due within 15 days; Utah law applies.
+
+The Privacy Policy is at https://sylentt.com/privacy/. The site counts visits with Google Analytics and has no contact forms, the IT check is anonymous, and Sylentt Partners does not sell personal information or share it for advertising.
+
 ## Service area
 
 In person across Cache Valley and Northern Utah. Remote work elsewhere is the exception, not the rule.
@@ -65,6 +71,8 @@ In person across Cache Valley and Northern Utah. Remote work elsewhere is the ex
 - Pricing: https://sylentt.com/pricing/
 - A second opinion (no charge): https://sylentt.com/second-opinion/
 - Book a free 30-minute call: https://calendly.com/nic-sylentt/30min
+- Terms of Service: https://sylentt.com/terms/
+- Privacy Policy: https://sylentt.com/privacy/
 - Email: contact@sylentt.com
 - Phone: (720) 679-4750
 - LinkedIn: https://www.linkedin.com/in/nic-aslett/

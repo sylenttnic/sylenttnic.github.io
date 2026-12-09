@@ -129,6 +129,23 @@ Part-time technology lead (fractional CTO) for edZOOcation (https://edzoocation.
 - "Nic is a visionary that can quickly identify shortcomings in processes, procedures, and functions in the technical space… he transformed how we delivered a product to a customer." Chris Gregoire, Solutions Architect, Liqid
 - "He has an indescribable ability to project an air of leadership and to motivate those around him." Randall Syfert, Project Control Analyst, By Light Professional IT Services
 
+## Terms of Service and Privacy Policy
+
+The Terms of Service (https://sylentt.com/terms/) cover the assessment, the monthly plans, extra hours, the free call, the second opinion and the website. Every signed agreement includes them, and a signed agreement wins where it differs. In short:
+
+- The client keeps final authority over decisions about its systems, vendors, spending, data and staff. Nic acts within limits the client sets in writing, and makes changes in live systems, signs contracts or spends the client's money only with written approval.
+- Not included: helpdesk, hardware repair, after-hours or emergency support, building software, legal, tax or insurance advice, and security audits or certifications.
+- Independence is a contract term: no payment, commission or referral fee from any vendor or IT company Nic recommends or manages for the client.
+- Everything Nic produces belongs to the client from the moment it is made, kept in the client's accounts.
+- Confidential information is used only for the client's work. Sensitive data (customer, patient, student and staff personal information, financial numbers, health, payroll and HR records, and credentials) is opened only inside the client's systems and never copied out without written approval. Confidentiality lasts 5 years after the work ends, and indefinitely for sensitive data and trade secrets.
+- AI tools are used only on business plans whose terms forbid training on client information, with training turned off, and never with sensitive data unless the client provides the account. Nic checks all AI-assisted work personally.
+- Meetings are recorded only when everyone agrees. Recordings are deleted within 30 days, transcripts and notes within 90.
+- Access to client systems is read-only by default, through named accounts with two-step login, from encrypted devices. Security incidents affecting client information are reported within 24 hours.
+- Monthly plans are invoiced at the start of each plan month, the assessment when it starts; invoices are due within 15 days. Either side can end a monthly plan with 30 days' written notice. Client information is deleted within 10 business days after the work ends.
+- Each side's liability is limited to the fees paid in the previous 12 months, except for fraud, gross negligence, willful misconduct or a deliberate breach of confidentiality. Utah law applies.
+
+The Privacy Policy (https://sylentt.com/privacy/) covers the website and the client work. The site uses Google Analytics through Google Tag Manager and is hosted on GitHub Pages; it has no contact forms, and the IT check sends one anonymous analytics event. Calendly handles call bookings. Client work uses Google Workspace, Claude (Anthropic) on a business plan, and Plaud for meetings recorded with consent. Sylentt Partners does not sell personal information or share it for advertising, and anyone can ask to see, correct or delete what it holds about them.
+
 ## Location and service area
 
 Based in Cache Valley, Utah. Works in person across Cache Valley and Northern Utah; remote work elsewhere is the exception.
@@ -140,6 +157,8 @@ Based in Cache Valley, Utah. Works in person across Cache Valley and Northern Ut
 - Pricing: https://sylentt.com/pricing/
 - A second opinion (no charge): https://sylentt.com/second-opinion/
 - Book a free 30-minute call: https://calendly.com/nic-sylentt/30min
+- Terms of Service: https://sylentt.com/terms/
+- Privacy Policy: https://sylentt.com/privacy/
 - Email: contact@sylentt.com
 - Phone: (720) 679-4750
 - LinkedIn: https://www.linkedin.com/in/nic-aslett/

@@ -42,6 +42,21 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
+  <!-- The main site's terms and privacy policy, added 2026-12-09. Agreements
+       sent for e-signature link to /terms/. Keep lastmod in step with each
+       page's Effective date. -->
+  <url>
+    <loc>https://sylentt.com/terms/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://sylentt.com/privacy/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
   <!-- lastmod IS A CLAIM ABOUT THE FILE, AND A STALE ONE SUPPRESSES RECRAWL.
        When you change a page, change its lastmod in the same commit; AGENTS.md
        already requires this file to match the site, and a date is part of
