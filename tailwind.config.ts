@@ -46,6 +46,19 @@ const config: Config = {
         accent5: "#C84B31",
         // Link text on light backgrounds: accent measures 3.7-4.4:1 there; this reaches >=5.0:1.
         "accent-link": "#A93A22",
+        // W550 (contractor portal only): section tints that break a page into parts, each with a band colour for its edge.
+        // Every tint carries ink, muted and accent-link text at >= 4.5:1 and its band reads >= 3:1 on white and on the tint
+        // (scripts/portal-section-colors-test.mjs). The portal has no dark theme, so these are checked on light only.
+        portal: {
+          sand: "#F7F0E4",
+          "sand-band": "#A8782E",
+          sage: "#EBF2EC",
+          "sage-band": "#4F7A5A",
+          sky: "#E9F1F7",
+          "sky-band": "#3D6E91",
+          clay: "#F9ECE7",
+          "clay-band": "#B0503A",
+        },
       },
       fontFamily: {
         sans: ["var(--font-instrument-sans)", "sans-serif"],
