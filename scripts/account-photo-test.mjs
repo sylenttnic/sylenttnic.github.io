@@ -170,8 +170,8 @@ try {
       { n: 9, state: 'done', confirmed_at: '2026-11-15T11:00:00Z', trial: true, items: [{ kind: 'words', target: 'hours', wanted: 'Saturday 8 to noon' }] }] };
     const { page } = await open(browser, base, { account: acct });
     const lines = await page.locator('[data-not-used]').allInnerTexts();
-    const r7 = NU.no_place.replace('{photo_ref}', NU.photo_ref_one).replace('{reason}', NU.reasons.stock_like);
-    const r8 = NU.place.replace('{photo_ref}', 'photo 1 of the 3 you sent').replace('{place}', NU.places.hero).replace('{reason}', NU.reasons.other_business);
+    const r7 = NU.no_place.replace('{photo_ref}', NU.photo_ref_one).replace('{reason}', NU.reasons.other);
+    const r8 = NU.place.replace('{photo_ref}', 'photo 1 of the 3 you sent').replace('{place}', NU.places.hero).replace('{reason}', NU.reasons.other);
     say(lines.length === 2 && lines.includes(r7) && lines.includes(r8), `W370: request 7 reads "${r7.slice(0, 70)}...", and a two-item request names photo 1 of 3 and its place`);
     const item7 = page.locator('li', { hasText: 'use my photo as the main picture' }).last();
     say((await item7.locator('[data-not-used]').count()) === 1, 'W370: with one photo item the line sits under that item');

@@ -155,11 +155,6 @@ export const WORDS = {
         "gallery": "the gallery"
       },
       "reasons": {
-        "person": "We could not use it on your site. If you would like to know more, email support@sylentt.com.",
-        "other_business": "We could not use it on your site. If you would like to know more, email support@sylentt.com.",
-        "stock_like": "We could not use it on your site. If you would like to know more, email support@sylentt.com.",
-        "printed_text": "We could not use it on your site. If you would like to know more, email support@sylentt.com.",
-        "watermark": "We could not use it on your site. If you would like to know more, email support@sylentt.com.",
         "too_small": "It is too small for {place}: it needs at least {width} x {height} pixels. Please send a larger copy, such as the original from your phone or camera.",
         "too_small_no_numbers": "It is too small for {place}. Please send a larger copy, such as the original from your phone or camera.",
         "too_small_no_place": "It is too small to use on your site. Please send a larger copy, such as the original from your phone or camera.",
