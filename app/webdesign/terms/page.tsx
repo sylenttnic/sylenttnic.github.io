@@ -117,7 +117,7 @@ export default function TermsOfService() {
           <ul className="list-disc pl-6 space-y-2 mt-2">
             <li>Hosting, SSL certificate, backups, uptime monitoring and security updates.</li>
             <li>
-              <strong>During the free 30 days, as many tweaks as you like</strong>: the wording and your business details, photos of your own work or premises (with no people in them), colours and fonts, reordering or hiding sections, or switching to another of the designs we built for you. Ask from your account page or by email to <a href="mailto:support@sylentt.com" className="text-accent-link underline">support@sylentt.com</a>. Most changes are live within 2 business days.
+              <strong>During the free 30 days, as many tweaks as you like</strong>: the wording and your business details, your own photos, colours and fonts, reordering or hiding sections, or switching to another of the designs we built for you. Ask from your account page or by email to <a href="mailto:support@sylentt.com" className="text-accent-link underline">support@sylentt.com</a>. Most changes are live within 2 business days.
             </li>
             <li>
               <strong>After that, unlimited content changes</strong>: editing text, updating your hours or contact details, swapping an image, adding or removing a service.
