@@ -13,7 +13,7 @@ const API = 'https://clients.sylentt.com';
 const ACCOUNT = '/webdesign/account/';
 type Design = { n: number; url: string };
 type Info = { name: string | null; designs: Design[]; picked: number | null };
-type View = 'arrived' | 'confirming' | 'failed' | 'verified' | 'notme' | 'notme-failed' | 'notme-live' | 'notme-ended' | 'error' | 'signing-in' | 'signin-failed' | 'to-account';
+type View = 'arrived' | 'confirming' | 'failed' | 'verified' | 'notme' | 'notme-failed' | 'notme-live' | 'notme-live-quiet' | 'notme-ended' | 'error' | 'signing-in' | 'signin-failed' | 'to-account';
 type Ask = 'idle' | 'busy' | 'sent' | 'invalid';
 const ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SKEY = 'sylentt-owner-session';
@@ -67,7 +67,7 @@ export default function WelcomeClient() {
           const r = await fetch(`${API}/owner/not-me`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ t: m[2] }) });
           /* W557: a launched or ended client is never cancelled by this link (the Worker answers 409 site-live or plan-ended) */
           if (r.ok) setView('notme');
-          else { const j = r.status === 409 ? await r.json().catch(() => null) : null; setView(j?.reason === 'site-live' ? 'notme-live' : j?.reason === 'plan-ended' ? 'notme-ended' : 'notme-failed'); }
+          else { const j = r.status === 409 ? await r.json().catch(() => null) : null; setView(j?.reason === 'site-live' ? (j?.told === true ? 'notme-live' : 'notme-live-quiet') : j?.reason === 'plan-ended' ? 'notme-ended' : 'notme-failed'); }
         } else {
           const s = store.get();
           if (s) { const i = await readInfo(s); if (i) { setSession(s); setSignedIn(true); setInfo(i); setPicked(i.picked); setView('verified'); } }
@@ -124,6 +124,8 @@ export default function WelcomeClient() {
   if (view === 'notme') return <div><H>{WORDS.notme_done.title}</H><P>{WORDS.notme_done.body}</P></div>;
   if (view === 'notme-failed') return <div><H>{WORDS.notme_failed.title}</H><P>{WORDS.notme_failed.body}</P></div>;
   if (view === 'notme-live') return <div><H>{WORDS.notme_live.title}</H><P>{WORDS.notme_live.body}</P></div>;
+  /* W600 (3): the Worker says told only for the click the sync tells Nic about; any other click (or a Worker without told) gets the words without it */
+  if (view === 'notme-live-quiet') return <div><H>{WORDS.notme_live_quiet.title}</H><P>{WORDS.notme_live_quiet.body}</P></div>;
   if (view === 'notme-ended') return <div><H>{WORDS.notme_ended.title}</H><P>{WORDS.notme_ended.body}</P></div>;
   if (view === 'error') return <div><H>{WORDS.error_generic.title}</H><P>{WORDS.error_generic.body}</P></div>;
 

@@ -1,4 +1,4 @@
-// The page's words (copywriter, row 58 (d); decision-critic checked); W296 sign-in words: runs/client-launch/copy/W296-signin-words.md in sylentt-smb-site-generation; W333 redirect link: runs/client-launch/copy/W333-signin-redirect-words.md; W543 notme_done and confirm_failed bodies, true for a cold and a contractor-sold customer alike: runs/contractor-portal/copy/W543-words.json; W557 notme_live and notme_ended: runs/contractor-portal/copy/W557-notme-words.json. Edit through the copywriter, never inline.
+// The page's words (copywriter, row 58 (d); decision-critic checked); W296 sign-in words: runs/client-launch/copy/W296-signin-words.md in sylentt-smb-site-generation; W333 redirect link: runs/client-launch/copy/W333-signin-redirect-words.md; W543 notme_done and confirm_failed bodies, true for a cold and a contractor-sold customer alike: runs/contractor-portal/copy/W543-words.json; W557 notme_live and notme_ended: runs/contractor-portal/copy/W557-notme-words.json. W600 notme_live_quiet (notme_live less "Nic is told", for a click Nic is not told about): runs/contractor-portal/copy/W600-notme-live-quiet-words.json. Edit through the copywriter, never inline.
 export const WORDS = {
   "arrived": {
     "title": "One click left, in your business's own inbox",
@@ -58,6 +58,10 @@ export const WORDS = {
   "notme_live": {
     "title": "Your site is already live",
     "body": "Your site is already live, so this link did not cancel anything. Nic is told that you clicked it. If something is wrong, reply to the email this link came in."
+  },
+  "notme_live_quiet": {
+    "title": "Your site is already live",
+    "body": "Your site is already live, so this link did not cancel anything. If something is wrong, reply to the email this link came in."
   },
   "notme_ended": {
     "title": "Your plan has already ended",
