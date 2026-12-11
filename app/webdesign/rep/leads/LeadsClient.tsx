@@ -3,7 +3,7 @@
 // Leads (PLAN section 1, step 4): his live claims in one read (GET /pipeline), follow-ups due first (GET /follow-ups),
 // filters and a name search, and the walk-in form for a business with no Google listing (POST /leads, then the claim).
 import { useEffect, useMemo, useState } from 'react';
-import Portal, { Btn, Notice, Field, inputCls } from '../Portal';
+import Portal, { Btn, Notice, Field, inputCls, TINT } from '../Portal';
 import { api, date, datetime, errorWords, fill, useNamed, W } from '../lib';
 
 export type Row = { claim_id: number; id: number; name: string; phone: string | null; address: string | null; expires_at: string;
@@ -89,7 +89,7 @@ function Leads() {
       {err ? (<div className="flex flex-col gap-2"><Notice tone="error">{err}</Notice><Btn onClick={load}>{W.app.retry}</Btn></div>) : null}
       {rows === null && !err ? <p role="status">{W.app.loading}</p> : null}
       {due.length ? (
-        <section className="flex flex-col gap-2" data-testid="follow-ups">
+        <section className={`flex flex-col gap-2 ${TINT.clay}`} data-w550-section="clay" data-testid="follow-ups">
           <h2 className="text-xl font-bold text-ink">{L.follow_ups_title}</h2>
           <ul className="flex flex-col gap-2">
             {due.map((d) => (

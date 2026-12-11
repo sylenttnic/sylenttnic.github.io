@@ -8,7 +8,7 @@
 // design N at /vN/); each option links to that design so he can check with the owner.
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
-import Portal, { Btn, Notice, Field, inputCls } from '../Portal';
+import Portal, { Btn, Notice, Field, inputCls, TINT } from '../Portal';
 import { api, date, dollars, errorWords, fill, param, useNamed, W } from '../lib';
 import { allRows } from '../lead/LeadClient';
 
@@ -163,7 +163,7 @@ function Close() {
               <p role="status" aria-live="polite" className="font-semibold text-ink" data-testid="waiting">{K.waiting}</p>
             </div>
           )}
-          <section className="flex flex-col gap-2 rounded-lg border border-border bg-white p-4" data-testid="confirm-box">
+          <section className={`flex flex-col gap-2 ${TINT.sage}`} data-w550-section="sage" data-testid="confirm-box">
             <h2 className="text-xl font-bold text-ink">{K.confirm_title}</h2>
             {sale.owner_confirmed_at ? <p className="font-semibold text-[#1F4A27]" data-testid="confirmed">{fill(K.confirmed, { date: date(sale.owner_confirmed_at) })}</p> : (
               <>

@@ -3,7 +3,7 @@
 // Lead card (PLAN section 1, steps 3 to 7): the business, his claim (claim, release), what happened (activities), the
 // build and its preview, and the sale. Reads only what the Worker scopes to him; another contractor's lead is not found.
 import { useEffect, useState } from 'react';
-import Portal, { Btn, Notice, Field, inputCls } from '../Portal';
+import Portal, { Btn, Notice, Field, inputCls, TINT } from '../Portal';
 import { api, date, datetime, directionsUrl, errorWords, fill, param, W, ApiError } from '../lib';
 import type { Row } from '../leads/LeadsClient';
 
@@ -113,7 +113,7 @@ function LeadCard() {
 
           {claim ? <a href={`/webdesign/rep/lead/details/?id=${id}`} className="inline-flex min-h-[48px] items-center justify-center rounded-lg border-2 border-ink px-4 font-semibold text-ink" data-testid="details-link">{W.details.open}</a> : null}
 
-          <section className="flex flex-col gap-2 rounded-lg border border-border bg-white p-4" data-testid="claim-box">
+          <section className={`flex flex-col gap-2 ${TINT.sky}`} data-w550-section="sky" data-testid="claim-box">
             {claim ? (
               <>
                 <p className="font-semibold text-ink">{fill(C.claimed_until, { date: date(claim.expires_at) })}</p>
@@ -137,14 +137,14 @@ function LeadCard() {
 
           {claim ? <LogForm leadId={id} onLogged={load} /> : null}
 
-          <section className="flex flex-col gap-2 rounded-lg border border-border bg-white p-4" data-testid="build-box">
+          <section className={`flex flex-col gap-2 ${TINT.sand}`} data-w550-section="sand" data-testid="build-box">
             <h2 className="text-xl font-bold text-ink">{C.build_title}</h2>
             {build ? <p className="font-semibold" data-testid="build-state">{(C.build_states as Record<string, string>)[build.state] ?? build.state}</p> : <p>{C.build_none}</p>}
             {ready?.preview_url ? <a href={ready.preview_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[48px] items-center font-semibold text-ink underline underline-offset-4" data-testid="preview-link">{C.preview_link}</a> : null}
             {claim && !ready ? <a href={`/webdesign/rep/build/?lead=${id}`} className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-ink px-4 font-semibold text-white" data-testid="go-build">{C.build_button}</a> : null}
           </section>
 
-          <section className="flex flex-col gap-2 rounded-lg border border-border bg-white p-4" data-testid="sale-box">
+          <section className={`flex flex-col gap-2 ${TINT.sage}`} data-w550-section="sage" data-testid="sale-box">
             <h2 className="text-xl font-bold text-ink">{C.close_title}</h2>
             {sale ? <p className="font-semibold" data-testid="sale-state">{C.sale_states[sale.state] ?? sale.state}</p> : null}
             {claim && ready ? <a href={`/webdesign/rep/close/?lead=${id}`} className="inline-flex min-h-[48px] items-center justify-center rounded-lg bg-ink px-4 font-semibold text-white" data-testid="go-close">{C.close_button}</a>

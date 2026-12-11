@@ -1,6 +1,6 @@
 'use client';
 
-import Portal, { useWhatsNew } from './Portal';
+import Portal, { useWhatsNew, TINT } from './Portal';
 import { W, fill, withName, firstNameOf } from './lib';
 
 /* W561: the last 60 days of changes, newest first, each linking to its tab and section */
@@ -10,7 +10,7 @@ function WhatsNewList() {
   if (!wn) return null;
   const list = [...wn.recent].sort((a, b) => b.shipped_on.localeCompare(a.shipped_on));
   return (
-    <section className="mt-2 flex flex-col gap-2" aria-labelledby="wn-title" data-testid="whats-new">
+    <section className={`mt-2 flex flex-col gap-2 ${TINT.sand}`} data-w550-section="sand" aria-labelledby="wn-title" data-testid="whats-new">
       <h2 id="wn-title" className="text-xl font-bold text-ink">{W.whats_new.home_title}</h2>
       {list.length ? <p className="text-[15px]">{W.whats_new.home_intro}</p> : <p data-testid="whats-new-empty">{W.whats_new.home_empty}</p>}
       {list.length ? (

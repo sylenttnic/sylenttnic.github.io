@@ -8,6 +8,18 @@ import { REQ_WORDS } from './requests/words';
 
 export type Tab = 'home' | 'sweep' | 'leads' | 'numbers' | 'playbook' | 'requests';
 
+/* W550 (Nic, 2026-12-06: "colored sections so you can break between sections ... don't force it, don't take a lot of space"):
+   a section's tint and its band (the coloured left edge that marks the break), from tailwind.config.ts colors.portal, each
+   contrast-checked by scripts/portal-section-colors-test.mjs. Literal class strings, so Tailwind keeps them. One meaning each:
+   sky = this lead and its record, sand = a preview being built, sage = money and sales, clay = what needs doing next. */
+export const TINT = {
+  sky: 'rounded-lg border-l-4 border-portal-sky-band bg-portal-sky p-4',
+  sand: 'rounded-lg border-l-4 border-portal-sand-band bg-portal-sand p-4',
+  sage: 'rounded-lg border-l-4 border-portal-sage-band bg-portal-sage p-4',
+  clay: 'rounded-lg border-l-4 border-portal-clay-band bg-portal-clay p-4',
+} as const;
+export type Tint = keyof typeof TINT;
+
 export function Btn({ children, kind = 'primary', className = '', ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'secondary' | 'quiet' }) {
   const k = kind === 'primary' ? 'bg-ink text-white hover:bg-[#13202c] disabled:bg-[#56636f]'
     : kind === 'secondary' ? 'bg-white text-ink border-2 border-ink hover:bg-surface disabled:text-[#56636f] disabled:border-[#8a939b]'

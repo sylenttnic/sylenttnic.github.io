@@ -7,7 +7,7 @@
 // Worker, so another device does not replay it; a refunded sale is never listed). Under prefers-reduced-motion the
 // figures are final at once and the celebration is a still burst. The fireworks module loads only when there is one.
 import { useEffect, useRef, useState } from 'react';
-import Portal, { Btn, Notice } from '../Portal';
+import Portal, { Btn, Notice, TINT } from '../Portal';
 import { api, datetime, dollars, errorWords, fill, useNamed, W } from '../lib';
 
 const N = W.numbers;
@@ -144,7 +144,7 @@ function Numbers() {
             {tile(N.sales, n.sales_paid, 'n-sales')}
             {tile(N.fees, n.fees_cents, 'n-fees', true)}
           </dl>
-          <section className="flex flex-col gap-2">
+          <section className={`flex flex-col gap-2 ${TINT.sage}`} data-w550-section="sage">
             <h2 className="text-xl font-bold text-ink">{N.commission_title}</h2>
             {noCommission ? <p className="text-[15px] text-muted" data-testid="n-empty-commission">{N.empty_commission}</p> : null}
             <dl className="flex flex-col gap-2">
@@ -157,7 +157,7 @@ function Numbers() {
               ))}
             </dl>
           </section>
-          <section className="flex flex-col gap-2">
+          <section className={`flex flex-col gap-2 ${TINT.clay}`} data-w550-section="clay">
             <h2 className="text-xl font-bold text-ink">{N.follow_ups_title}</h2>
             {due.length === 0 ? <p>{N.follow_ups_empty}</p> : (
               <ul className="flex flex-col gap-2">
