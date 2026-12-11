@@ -16,6 +16,8 @@ type Playbook = { version: string; date: string; html: string };
 const KIT = [
   '[&_h1]:text-2xl [&_h1]:font-bold [&_h1]:text-ink [&_h1]:leading-tight',
   '[&_h2]:mt-8 [&_h2]:text-[22px] [&_h2]:font-bold [&_h2]:text-ink [&_h2]:leading-snug [&_h2]:scroll-mt-4',
+  /* W550: each part of the Playbook opens on a tinted band (tailwind.config.ts colors.portal sky; ink on it 12:1, band 5.5:1) */
+  '[&_h2]:rounded-lg [&_h2]:border-l-4 [&_h2]:border-portal-sky-band [&_h2]:bg-portal-sky [&_h2]:px-3 [&_h2]:py-2',
   '[&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-ink',
   '[&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-5 [&_li]:my-1.5',
   '[&_strong]:font-semibold [&_strong]:text-ink [&_hr]:my-6 [&_hr]:border-border',
@@ -48,7 +50,7 @@ function Kit() {
       {pb ? (
         <>
           <p className="text-[15px] font-semibold text-muted" data-testid="playbook-version">{fill(P.version_line, { version: pb.version, date: pb.date })}</p>
-          <div ref={box} className={KIT} data-testid="playbook-kit" dangerouslySetInnerHTML={{ __html: pb.html }} />
+          <div ref={box} className={KIT} data-w550-section="sky" data-testid="playbook-kit" dangerouslySetInnerHTML={{ __html: pb.html }} />
           <div className="sticky bottom-24 flex justify-end gap-2">
             <Btn kind="secondary" className="shadow" onClick={() => fold(true)} data-testid="open-all">{P.open_all}</Btn>
             <Btn kind="secondary" className="shadow" onClick={() => fold(false)}>{P.close_all}</Btn>
