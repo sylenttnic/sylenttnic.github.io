@@ -69,6 +69,10 @@ const whatYouGetCards = [
     title: 'We host it and keep it running',
     text: 'Hosting, SSL, backups and security patches handled for you. Tweak it as much as you like during your free 30 days, then unlimited content changes: wording, details and your own photos. Nothing to keep patched.',
   },
+  {
+    title: 'Bookings and orders',
+    text: 'If your Google listing or website already links to where customers order, book or reserve online, with one of the providers we link to, such as Toast, Square, Vagaro or OpenTable, your site can carry that link as a button to the same page. If your website links to your gift card page, and it is one of the Square or Toast gift card pages we link to, your site can carry a gift card link to that same page. We link to the system you already use: we do not set one up, sell anything through it or build one into your site.',
+  },
 ];
 
 const howItIsMade = [
