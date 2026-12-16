@@ -158,3 +158,17 @@ export async function wantedHashes(p: Proposal | null): Promise<string[]> {
 }
 /* critic follow-up F3: a words removal reads "<label>: <the quoted words>", its Remove: prefix dropped; any other item as written */
 export const shownWanted = (i: Item) => (kindOf(i) === 'removal' ? i.wanted.replace(REMOVAL_SHAPE, '\u201c').replace(/["\u201d]\s*[.!]?\s*$/, '\u201d') : i.wanted);
+
+/* W334 (2d): the Worker's POST /change/preview answer. The page shows `html` only inside an iframe with an empty `sandbox`
+   (no scripts, no same origin); an item marked not previewed keeps the "not shown" mark. Anything else is a plain failure:
+   the list still stands and Send these changes still works. */
+export type PreviewOutcome = { kind: 'signed-out' } | { kind: 'failed' } | { kind: 'preview'; html: string; shown: number[] };
+export function previewOutcome(status: number, body: unknown): PreviewOutcome {
+  if (status === 401) return { kind: 'signed-out' };
+  const b = (body ?? {}) as { ok?: unknown; html?: unknown; items?: unknown };
+  if (status !== 200 || b.ok !== true || typeof b.html !== 'string' || !b.html.trim() || !Array.isArray(b.items)) return { kind: 'failed' };
+  const shown = (b.items as { i?: unknown; previewed?: unknown }[]).filter((x) => x?.previewed === true && Number.isInteger(x.i)).map((x) => x.i as number);
+  return { kind: 'preview', html: b.html, shown };
+}
+/* W334, decision-critic F5: the button only when some listed item could be shown (a words or layout item the chat gave edits) */
+export const previewable = (p: Proposal | null) => !!p && p.items.some((i) => ['words', 'layout'].includes(i.kind) && Array.isArray((i as { edits?: unknown }).edits) && ((i as { edits?: unknown[] }).edits ?? []).length > 0);

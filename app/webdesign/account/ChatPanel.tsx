@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { WORDS } from './words';
+import { previewOutcome, previewable } from './chat-logic';
 import { MAX_CHARS, canConfirm, chatOutcome, hasSwap, confirmOutcome, kindOf, kindsOf, wantedHashes, shownWanted, needsPhoto, photoPreflight, photoOutcome, fillPhoto, markedRows, PER_FILE, PHOTO_TYPES, type ChatErrorKey, type Proposal, type Place, type PhotoError } from './chat-logic';
 
 // The chat panel (W311, rows 118 and 58; PLAN.md 9b steps 2 to 4). Rendered only inside the signed-in account page.
@@ -13,7 +14,7 @@ const API = 'https://clients.sylentt.com';
 const SKEY = 'sylentt-owner-session';
 const W = WORDS.chat;
 const WP = WORDS.chat.photos;
-type ErrKey = ChatErrorKey | 'confirm_failed' | 'nothing_to_send' | 'not_taken' | 'kinds_changed' | 'undo_pending';
+type ErrKey = ChatErrorKey | 'preview_failed' | 'confirm_failed' | 'nothing_to_send' | 'not_taken' | 'kinds_changed' | 'undo_pending';
 
 export default function ChatPanel({ onSignedOut }: { onSignedOut: () => void }) {
   const [message, setMessage] = useState('');
@@ -28,6 +29,8 @@ export default function ChatPanel({ onSignedOut }: { onSignedOut: () => void }) 
   const taken = useRef(new Map<File, { place: Place; photo: string }>());
   const [mine, setMine] = useState(false);
   const [photoErr, setPhotoErr] = useState<PhotoError | null>(null);
+  // W334: the preview of the listed changes (the Worker's POST /change/preview); shown only in a sandboxed frame, never acted on
+  const [preview, setPreview] = useState<{ html: string; shown: number[] } | null>(null);
 
   const session = () => { try { return sessionStorage.getItem(SKEY); } catch { return null; } };
   const signedOut = () => { try { sessionStorage.removeItem(SKEY); } catch { /* ignore */ } onSignedOut(); };
@@ -46,8 +49,25 @@ export default function ChatPanel({ onSignedOut }: { onSignedOut: () => void }) 
       if (o.kind === 'signed-out') { signedOut(); return; }
       if (o.kind === 'error') { setErr(o.key); if (o.conversation) setConversation(o.conversation); return; }
       setConversation(o.conversation); setMessage('');
+      setPreview(null);
       if (o.kind === 'proposal') { setProposal(o.proposal); setReply(null); } else { setReply(o.text); }
     } catch { setErr('failed'); } finally { setBusy('idle'); }
+  }
+
+  // W334: a preview of the list on screen. It sends the kinds and wanted hashes it shows (as Send does), writes nothing and asks for nothing.
+  async function showPreview() {
+    if (!proposal || !conversation) return;
+    const s = session();
+    if (!s) { onSignedOut(); return; }
+    setBusy('sending'); setErr(null);
+    try {
+      const r = await fetch(`${API}/change/preview`, { method: 'POST', headers: { authorization: `Bearer ${s}`, 'content-type': 'application/json' }, body: JSON.stringify({ conversation, kinds: kindsOf(proposal), wanted: await wantedHashes(proposal) }) });
+      const o = previewOutcome(r.status, await r.json().catch(() => null));
+      if (o.kind === 'signed-out') { signedOut(); return; }
+      // critic F4: a list that is not the latest (409), expired (404) or invalid (422) cannot be sent either: say so, not "still press Send"
+      if (o.kind === 'failed') { setPreview(null); setErr([404, 409, 422].includes(r.status) ? 'kinds_changed' : 'preview_failed'); return; }
+      setPreview({ html: o.html, shown: o.shown });
+    } catch { setErr('preview_failed'); } finally { setBusy('idle'); }
   }
 
   // The ONLY place a request is made, and the only place a photo is uploaded: the owner's press of "Send these changes".
@@ -84,7 +104,7 @@ export default function ChatPanel({ onSignedOut }: { onSignedOut: () => void }) 
     } catch { setErr('confirm_failed'); } finally { setBusy('idle'); }
   }
 
-  function startNew() { setConversation(null); setProposal(null); setReply(null); setErr(null); setConfirmed(false); setMessage(''); setPhotos([]); taken.current.clear(); setMine(false); setPhotoErr(null); }
+  function startNew() { setPreview(null); setConversation(null); setProposal(null); setReply(null); setErr(null); setConfirmed(false); setMessage(''); setPhotos([]); taken.current.clear(); setMine(false); setPhotoErr(null); }
 
   const P = ({ children }: { children: React.ReactNode }) => <p className="text-lg text-ink/90 font-sans leading-relaxed max-w-2xl mb-4">{children}</p>;
   const List = ({ heading, items }: { heading: string; items: string[] }) => items.length ? (
@@ -104,7 +124,7 @@ export default function ChatPanel({ onSignedOut }: { onSignedOut: () => void }) 
       {reply && <div className="mb-4 border border-ink/15 rounded-lg p-4"><p className="font-semibold text-ink font-sans mb-1">{W.reply_label}</p><p className="font-sans text-ink/90 whitespace-pre-line">{reply}</p></div>}
       {proposal && (
         <div className="mb-4 border border-ink/15 rounded-lg p-4" data-chat-proposal>
-          <List heading={W.proposal_heading} items={proposal.items.map((i) => `${W.kinds[kindOf(i)]}: ${shownWanted(i)}`)} />
+          <List heading={W.proposal_heading} items={proposal.items.map((i, k) => `${W.kinds[kindOf(i)]}: ${shownWanted(i)}${preview && !preview.shown.includes(k) ? ` (${W.preview_not_shown})` : ''}`)} />
           <List heading={W.out_of_scope_heading} items={proposal.out_of_scope} />
           <List heading={W.questions_heading} items={proposal.questions} />
           {proposal.items.length > 0 && <>
@@ -131,7 +151,19 @@ export default function ChatPanel({ onSignedOut }: { onSignedOut: () => void }) 
                 <label className="flex items-start gap-2 font-sans text-ink"><input type="checkbox" checked={mine} onChange={(e) => { setMine(e.target.checked); setPhotoErr(null); }} className="mt-1" /><span>{WP.mine_label}</span></label>
               </fieldset>
             )}
-            <p><button type="button" onClick={sendChanges} disabled={busy !== 'idle'} className={btn}>{W.confirm_label}</button></p>
+            {preview && (
+              <div className="mb-4 border border-ink/15 rounded-lg p-4" data-chat-preview>
+                <p className="font-semibold text-ink font-sans mb-1">{W.preview_heading}</p>
+                <p className="text-sm text-ink/80 font-sans mb-3">{W.preview_note}</p>
+                {/* sandbox with no allowances: no scripts, no same origin, no forms; the page is shown, never run */}
+                <iframe sandbox="" srcDoc={preview.html} title={W.preview_heading} className="w-full h-[70vh] rounded border border-ink/15 bg-white" />
+                <p className="mt-3"><button type="button" onClick={() => setPreview(null)} className="text-sm text-accent-link hover:underline">{W.preview_close}</button></p>
+              </div>
+            )}
+            <p className="flex flex-wrap gap-3">
+              <button type="button" onClick={sendChanges} disabled={busy !== 'idle'} className={btn}>{W.confirm_label}</button>
+              {previewable(proposal) && !preview && <button type="button" onClick={showPreview} disabled={busy !== 'idle'} className="text-sm text-accent-link hover:underline" data-preview-button>{W.preview_label}</button>}
+            </p>
           </>}
         </div>
       )}

@@ -17,6 +17,10 @@ let bad = 0; const say = (ok, what) => { if (!ok) bad++; console.log(`${ok ? '  
 const conv = 'c0ffee00-1234';
 const prop = { items: [{ kind: 'words', target: 'hours', wanted: 'Saturday 8 to noon', owner_statements: [] }], out_of_scope: [], questions: [] };
 
+// W334 (2d): the preview's answer
+say(L.previewOutcome(401, {}).kind === 'signed-out', 'W334: the preview\'s 401 signs the panel out');
+{ const o = L.previewOutcome(200, { ok: true, html: '<p>x</p>', items: [{ i: 0, previewed: true }, { i: 1, previewed: false }] }); say(o.kind === 'preview' && o.shown.join() === '0', 'W334: a preview reads its html and only the items it shows'); }
+say(['failed'].includes(L.previewOutcome(502, { ok: false, reason: 'page-unreadable' }).kind) && L.previewOutcome(200, { ok: true, html: '', items: [] }).kind === 'failed' && L.previewOutcome(200, { ok: true, html: '<p>x</p>' }).kind === 'failed', 'W334: a refusal, an empty page or no item list is a plain failure');
 say(L.chatOutcome(401, { error: 'not signed in' }).kind === 'signed-out', 'unsigned: the Worker\'s 401 signs the panel out (nothing about the business is shown)');
 say(L.chatOutcome(200, { ok: true, conversation: conv, proposal: prop }).kind === 'proposal', 'a proposal is shown');
 say(L.chatOutcome(200, { ok: true, conversation: conv, reply: 'Which day?', proposal: null }).kind === 'reply', 'a question back is shown as a reply');
@@ -127,13 +131,24 @@ say(!/[–—]/.test(panel + words) && /[—]/.test('a — b'), 'no em or en das
   say(JSON.stringify(L.kindsOf({ items: [it('words', 'a'), it('layout', 'b')], out_of_scope: [], questions: [] })) === '["words","layout"]', 'W401 (4): the kinds sent are the items\' kinds, in order');
   say(L.confirmOutcome(409, { ok: false, reason: 'kinds-changed' }).key === 'kinds_changed', 'W401 (4): the Worker\'s kinds-changed refusal reads kinds_changed');
   say(L.confirmOutcome(409, { ok: false, reason: 'undo-pending' }).key === 'undo_pending', 'W300: the Worker\'s undo-pending refusal reads undo_pending (never "press again")');
-  const shows = (src) => /items=\{proposal\.items\.map\(\(i\) => `\$\{W\.kinds\[kindOf\(i\)\]\}: \$\{shownWanted\(i\)\}`\)\}/.test(src);
+  // W334: the list item may carry the preview's not-shown mark after the owner's words, and the map takes the item index
+  const shows = (src) => /items=\{proposal\.items\.map\(\(i(, k)?\) => `\$\{W\.kinds\[kindOf\(i\)\]\}: \$\{shownWanted\(i\)\}(\$\{preview && !preview\.shown\.includes\(k\) \? ` \(\$\{W\.preview_not_shown\}\)` : ''\})?`\)\}/.test(src);
   say(L.shownWanted(it('words', 'Remove: "We are licensed."')) === '\u201cWe are licensed.\u201d' && L.shownWanted(it('layout', 'Remove: "Our gallery"')) === 'Remove: "Our gallery"', 'W401 (4) F3: a words removal shows its quoted words without the Remove: prefix; a layout removal keeps it');
   say(!/press Send these changes again/i.test(WORDS.chat.kinds_changed) && /write again below/.test(WORDS.chat.kinds_changed), 'W401 (4) critic condition 2: kinds_changed never tells the owner to press Send again (it would loop)');
-  const sends = (src) => (src.match(/kinds: kindsOf\(proposal\)/g) ?? []).length === 2;
+  // both confirm bodies, and (W334) the preview's body, carry the kinds shown
+  const sends = (src) => (src.match(/kinds: kindsOf\(proposal\)/g) ?? []).length === 3;
   say(shows(panel) && sends(panel), 'W401 (4): the list shows "<kind>: <owner\'s words>", and both confirm bodies carry the kinds shown');
-  const m1 = panel.replace('`${W.kinds[kindOf(i)]}: ${shownWanted(i)}`', 'i.wanted'), m2 = panel.replace(/, kinds: kindsOf\(proposal\)/g, '');
+  const m1 = panel.replace(/`\$\{W\.kinds\[kindOf\(i\)\]\}: \$\{shownWanted\(i\)\}[^`]*(`[^`]*`[^`]*)?`/, 'i.wanted'), m2 = panel.replace(/, kinds: kindsOf\(proposal\)/g, '');
   say(m1 !== panel && !shows(m1) && m2 !== panel && !sends(m2), 'MUTANT: a list without kinds, or a confirm without them, is caught');
+}
+/* W334: the preview is shown only in a frame with an empty sandbox, and its handler never confirms */
+{
+  say(/<iframe sandbox="" srcDoc=\{preview\.html\}/.test(panel) && !/allow-scripts|allow-same-origin/.test(panel), 'W334: the preview is framed with an empty sandbox (no scripts, no same origin)');
+  const fn = panel.slice(panel.indexOf('async function showPreview'), panel.indexOf('async function sendChanges'));
+  say(fn.includes('/change/preview') && !fn.includes('/change/confirm') && !fn.includes('/change/photo'), 'W334: the preview handler calls the preview only, never confirm or photo');
+  const mk = panel.replace('<iframe sandbox=""', '<iframe sandbox="allow-scripts"');
+  say(!(/<iframe sandbox="" srcDoc=\{preview\.html\}/.test(mk) && !/allow-scripts|allow-same-origin/.test(mk)), 'MUTANT: a frame that lets the page run scripts is caught');
+  say(L.previewable({ items: [{ kind: 'words', target: 't', wanted: 'w', edits: [{ section: 'a', op: 'hide' }] }], out_of_scope: [], questions: [] }) && !L.previewable({ items: [{ kind: 'photo', target: 't', wanted: 'w' }], out_of_scope: [], questions: [] }), 'W334 critic F5: the button only when an item could be shown');
 }
 /* W414 (d): the confirm sends a SHA-256 of each item's wanted, in order; confirm.js refuses a list whose hashes differ */
 {
