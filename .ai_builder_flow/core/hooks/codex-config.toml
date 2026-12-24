@@ -1,5 +1,0 @@
-# ai_builder_flow: project-scoped Codex settings, written by sync.
-# Codex loads this file only for trusted projects. The value comes from
-# budgets.codex_max_goal_token_budget in .ai_builder_flow/settings.json.
-[goals]
-max_goal_token_budget = 2000000
