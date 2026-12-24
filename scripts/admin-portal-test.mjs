@@ -4,8 +4,9 @@
      npm run build && node scripts/admin-portal-test.mjs
    Arms, each able to fail: signed out, every page shows the sign-in and nothing else; a contractor session sees the
    admins-only notice and the pages ask the Worker for no /admin/ route; as admin, every page renders its data without a
-   page error, at 360 px and 1280 px, noindex, with no site navbar or footer; the refund button shows only on the
-   refundable sale and posts to /sales/:id/refund after the confirm; a territory drawn by four taps posts a closed
+   page error, at 360 px and 1280 px, noindex, with no site navbar or footer; the refund button shows on every
+   paid plan sale, whatever its window, and on no outright or refunded one (W570 CF2: the Worker judges the window), and posts the
+   day the customer asked to /sales/:id/refund after the confirm; a territory drawn by four taps posts a closed
    polygon; a payout posts the ticked commission. */
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -20,7 +21,9 @@ const DATA = {
   '/admin/territories': { territories: [{ id: 1, name: 'Ogden', no_auto_builds: true, polygon: { type: 'Polygon', coordinates: [[[-112, 41.2], [-111.9, 41.2], [-111.9, 41.3], [-112, 41.3], [-112, 41.2]]] }, members: [{ id: 2, email: 'a@example.test', name: 'Avery' }] }] },
   '/admin/leads': { rows: [{ id: 7, name: 'Test Barber', trade: 'barber', lat: 41.22, lng: -111.97, claimed_by: 2, expires_at: '2026-12-30T00:00:00Z', last_activity_at: '2026-12-05T00:00:00Z', sales_paid: 1 }], next: null },
   '/admin/sales': { rows: [{ id: 12, lead_name: 'Test Barber', user_id: 2, kind: 'plan', build_fee_cents: 75000, state: 'paid', paid_at: '2026-12-05T00:00:00Z', refund_window_ends_at: '2026-12-19T00:00:00Z', commission_cents: 37500, commission_state: 'held', refundable: true },
-    { id: 11, lead_name: 'Old Shop', user_id: 2, kind: 'plan', build_fee_cents: 90000, state: 'paid', paid_at: '2026-11-01T00:00:00Z', refund_window_ends_at: '2026-11-15T00:00:00Z', commission_cents: 45000, commission_state: 'payable', refundable: false }], next: null },
+    { id: 11, lead_name: 'Old Shop', user_id: 2, kind: 'plan', build_fee_cents: 90000, state: 'paid', paid_at: '2026-11-01T00:00:00Z', refund_window_ends_at: '2026-11-15T00:00:00Z', commission_cents: 45000, commission_state: 'payable', refundable: false },
+    { id: 10, lead_name: 'Outright Shop', user_id: 2, kind: 'outright', build_fee_cents: 90000, state: 'paid', paid_at: '2026-12-05T00:00:00Z', refund_window_ends_at: null, commission_cents: 45000, commission_state: 'payable', refundable: false },
+    { id: 9, lead_name: 'Refunded Shop', user_id: 2, kind: 'plan', build_fee_cents: 75000, state: 'refunded', paid_at: '2026-12-05T00:00:00Z', refund_window_ends_at: '2026-12-19T00:00:00Z', commission_cents: 0, commission_state: 'void', refundable: false }], next: null },
   '/admin/ledger': { contractors: [{ user_id: 2, totals: { held: { cents: 37500 }, payable: { cents: 45000 }, paid: { cents: 0 }, void: { cents: 0 }, clawback_open_cents: 0, clawback_netted_cents: 0, owed_cents: 45000, reconciles: true }, commissions: [{ id: 5, sale_id: 11, amount_cents: 45000, state: 'payable', created_at: '2026-11-01' }], adjustments: [], payouts: [] }], sales: [] },
   '/admin/spend': { month: '2026-12', cap_cents: 5000, total_cents: 64, calls: 2, left_cents: 4936, by_user: [{ user_id: 2, email: 'a@example.test', name: 'Avery', cents: 64, n: 2 }], by_api: [{ api: 'places_nearby', cents: 64, n: 2 }], rows: [{ id: 1, user_id: 2, api: 'places_nearby', est_cents: 32, at: '2026-12-05T00:00:00Z' }] },
   '/admin/hubspot': { queued: 1, done: 20, dead: 1, dead_rows: [{ id: 3, entity: 'lead', entity_id: 7, attempts: 8, last_error: 'hubspot 400', created_at: '2026-12-04T00:00:00Z' }] },
@@ -68,9 +71,10 @@ try {
     }
     if (width === 360) {
       await go(page, 'sales/'); await page.getByTestId('tab-sales').click(); await page.getByTestId('sale-12').waitFor();
-      say((await page.getByTestId('refund-12').count()) === 1 && (await page.getByTestId('refund-11').count()) === 0, 'refund shows on the sale inside its window only');
-      await page.getByTestId('refund-12').click(); await page.getByTestId('refund-yes-12').click(); await page.waitForTimeout(300);
-      say(posts.some((x) => x.p === '/sales/12/refund'), 'the confirmed refund posts to /sales/12/refund');
+      await page.getByTestId('sale-9').waitFor(); const shown = []; for (const id of [12, 11, 10, 9]) if (await page.getByTestId(`refund-${id}`).count()) shown.push(id);
+      say(shown.join() === '12,11', `refund shows on every paid plan sale, inside its window or not, and on no outright or refunded one (${shown.join()})`);
+      await page.getByTestId('refund-12').click(); await page.getByTestId('refund-asked-12').fill('2026-12-10'); await page.getByTestId('refund-yes-12').click(); await page.waitForTimeout(300);
+      say(posts.some((x) => x.p === '/sales/12/refund' && x.b?.requested_at === '2026-12-10T00:00:00.000Z'), 'the confirmed refund posts the day the customer asked to /sales/12/refund');
       await go(page, 'territories/'); await page.getByTestId('t-new').click();
       await page.fill('#t-name', 'Test area');
       await page.getByTestId('plot').scrollIntoViewIfNeeded(); const box = await page.getByTestId('plot').boundingBox();
