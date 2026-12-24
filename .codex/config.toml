@@ -1,2 +1,0 @@
-[goals]
-max_goal_token_budget = 2000000  # set by ai_builder_flow sync
