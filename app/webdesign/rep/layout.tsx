@@ -6,6 +6,8 @@ import { WORDS } from './words';
 export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
   manifest: '/webdesign/rep/manifest.webmanifest',
+  // Next 16 writes only mobile-web-app-capable; older iPhones read Apple's name.
+  other: { 'apple-mobile-web-app-capable': 'yes' },
   appleWebApp: { capable: true, title: WORDS.app.short_name, statusBarStyle: 'default' },
   icons: { icon: '/webdesign/rep/icon-192.png', apple: '/webdesign/rep/icon-192.png' },
 };
