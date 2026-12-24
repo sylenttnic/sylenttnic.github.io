@@ -48,6 +48,6 @@
       ".ai_builder_flow/core/**",
       "docs/terms-archive/**"
     ],
-    "test_command": "set -e; npm ci --no-audit --no-fund; npm run build; npm run check:copy; t='account-chat account-undo portal-section-colors rep-name rep-numbers rep-portal rep-requests welcome-signin welcome-words'; if [ -d ../sylentt-smb-site-generation/scripts ]; then t=\"$t account-photo account-registrant account-start-paid rep-playbook\"; else echo 'NOT RUN: account-photo, account-registrant, account-start-paid, rep-playbook (no sylentt-smb-site-generation beside this repo)'; fi; echo $t | tr ' ' '\\n' | xargs -P 4 -I{} node scripts/{}-test.mjs"
+    "test_command": "set -e; npm ci --no-audit --no-fund; npm run build; npm run check:copy; t='account-chat account-undo admin-portal portal-section-colors rep-name rep-numbers rep-portal rep-requests welcome-signin welcome-words'; if [ -d ../sylentt-smb-site-generation/scripts ]; then t=\"$t account-photo account-registrant account-start-paid rep-playbook\"; else echo 'NOT RUN: account-photo, account-registrant, account-start-paid, rep-playbook (no sylentt-smb-site-generation beside this repo)'; fi; echo $t | tr ' ' '\\n' | xargs -P 4 -I{} node scripts/{}-test.mjs"
   }
 }
