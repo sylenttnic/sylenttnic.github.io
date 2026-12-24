@@ -1,0 +1,24 @@
+# Written by ai_builder_flow sync (trunk mode). Edit it with sync, not by hand.
+# Work lands on main with `python3 .ai_builder_flow/core/scripts/land.py`, which runs this same
+# gate in the working container before it pushes. This workflow runs the gate in CI only when
+# started by hand, so it costs no Actions minutes otherwise.
+name: ai_builder_flow gate
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ai-builder-flow-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    permissions:
+      contents: read
+    # zizmor reads a comment after a hash pin as a version, so the note goes on this line instead:
+    # the ai_builder_flow gate, pinned by sync to a full commit SHA. Re-run sync to move it.
+    uses: sylenttnic/ai_builder_flow/.github/workflows/gate.yml@871683beb056b7258f4620fde4cb8d8a16af13db
+    with:
+      test-command: "set -e; npm ci --no-audit --no-fund; npm run build; npm run check:copy; t='account-chat account-undo portal-section-colors rep-name rep-numbers rep-portal rep-requests welcome-signin welcome-words'; if [ -d ../sylentt-smb-site-generation/scripts ]; then t=\"$t account-photo account-registrant account-start-paid rep-playbook\"; else echo 'NOT RUN: account-photo, account-registrant, account-start-paid, rep-playbook (no sylentt-smb-site-generation beside this repo)'; fi; echo $t | tr ' ' '\\n' | xargs -P 4 -I{} node scripts/{}-test.mjs"

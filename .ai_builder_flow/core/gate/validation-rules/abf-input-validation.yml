@@ -1,0 +1,76 @@
+# These rules find input validation. They do not block on their own: the gate runs them
+# on the base and the head of a change and fails when validation present on the base is
+# gone from the head (core/gate/gate.py, check "validation").
+rules:
+  - id: abf-validation-raise-python
+    languages: [python]
+    severity: INFO
+    message: Input check that raises.
+    metadata: {source: ai_builder_flow}
+    patterns:
+      - pattern-either:
+          - pattern: |
+              if $COND:
+                ...
+                raise $EXC(...)
+          - pattern: |
+              if $COND:
+                ...
+                raise $EXC
+      - metavariable-regex:
+          metavariable: $EXC
+          regex: '.*(ValueError|TypeError|ValidationError|PermissionError|PermissionDenied|HTTPException|BadRequest|Forbidden|Unauthorized|Invalid|NotAllowed|SuspiciousOperation)'
+  - id: abf-validation-abort-python
+    languages: [python]
+    severity: INFO
+    message: Request rejected with a 4xx status.
+    metadata: {source: ai_builder_flow}
+    patterns:
+      - pattern-either:
+          - pattern: abort($CODE, ...)
+          - pattern: flask.abort($CODE, ...)
+      - metavariable-regex:
+          metavariable: $CODE
+          regex: '^4\d\d$'
+  - id: abf-validation-call
+    languages: [python, javascript, typescript]
+    severity: INFO
+    message: Call to a validation function.
+    metadata: {source: ai_builder_flow}
+    patterns:
+      - pattern-either:
+          - pattern: $FUNC(...)
+          - pattern: $OBJ.$FUNC(...)
+      - metavariable-regex:
+          metavariable: $FUNC
+          regex: '(?i)^(validate\w*|\w*_validate|\w*Validate|sanitize\w*|sanitise\w*|check_valid\w*|is_valid\w*|isValid\w*|ensure_valid\w*|verify_\w*|verifySignature|model_validate\w*|parse_obj|safeParse|full_clean|clean_fields|escape|bleach_clean|validate_email|validate_password)$'
+  - id: abf-validation-throw-js
+    languages: [javascript, typescript]
+    severity: INFO
+    message: Input check that throws.
+    metadata: {source: ai_builder_flow}
+    patterns:
+      - pattern-either:
+          - pattern: |
+              if ($COND) { ... throw new $EXC(...); }
+          - pattern: |
+              if ($COND) throw new $EXC(...);
+      - metavariable-regex:
+          metavariable: $EXC
+          regex: '.*(Error|Exception)$'
+  - id: abf-validation-status-js
+    languages: [javascript, typescript]
+    severity: INFO
+    message: Request rejected with a 4xx status.
+    metadata: {source: ai_builder_flow}
+    patterns:
+      - pattern-either:
+          - pattern: |
+              if ($COND) { ... return $RES.status($CODE). ... ; }
+          - pattern: |
+              if ($COND) { ... $RES.status($CODE). ... ; return; }
+          - pattern: |
+              if ($COND) { ... return $RES.sendStatus($CODE); }
+      - metavariable-regex:
+          metavariable: $CODE
+          regex: '^4\d\d$'
