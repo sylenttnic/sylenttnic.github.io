@@ -1,0 +1,84 @@
+rules:
+  - id: abf-swallowed-error-python
+    languages: [python]
+    severity: ERROR
+    message: >-
+      The error is caught and dropped. Handle it, log it and re-raise, or
+      catch only the specific error you expect and say why it is safe to ignore.
+    metadata:
+      category: correctness
+      source: ai_builder_flow
+    pattern-either:
+      # A handler whose whole body does nothing: pass, ... or continue.
+      - patterns:
+          - pattern-either:
+              - pattern: |
+                  try:
+                    ...
+                  except:
+                    $BODY
+              - pattern: |
+                  try:
+                    ...
+                  except $EXC:
+                    $BODY
+              - pattern: |
+                  try:
+                    ...
+                  except $EXC as $VAR:
+                    $BODY
+              - pattern: |
+                  try:
+                    ...
+                  except (...):
+                    $BODY
+              - pattern: |
+                  try:
+                    ...
+                  except (...) as $VAR:
+                    $BODY
+          - metavariable-regex:
+              metavariable: $BODY
+              regex: '^\s*(pass|\.\.\.|continue)\s*$'
+      # Suppressing every exception.
+      - pattern: |
+          with contextlib.suppress(..., Exception, ...):
+            ...
+      - pattern: |
+          with contextlib.suppress(..., BaseException, ...):
+            ...
+      - pattern: |
+          with suppress(..., Exception, ...):
+            ...
+      - pattern: |
+          with suppress(..., BaseException, ...):
+            ...
+  - id: abf-swallowed-error-js
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: >-
+      The error is caught and dropped. Handle it, log it and rethrow, or
+      catch only the error you expect and say why it is safe to ignore.
+    metadata:
+      category: correctness
+      source: ai_builder_flow
+    pattern-either:
+      - pattern: |
+          try { ... } catch ($ERR) {}
+      - pattern: |
+          try { ... } catch {}
+      - pattern: $PROMISE.catch(() => {})
+      - pattern: $PROMISE.catch(($ERR) => {})
+      - pattern: $PROMISE.catch(function () {})
+      - pattern: $PROMISE.catch(function ($ERR) {})
+  - id: abf-swallowed-error-go
+    languages: [go]
+    severity: ERROR
+    message: >-
+      The error is checked and then dropped. Return it, wrap it, or handle it.
+    metadata:
+      category: correctness
+      source: ai_builder_flow
+    pattern: |
+      if $ERR != nil {
+      }

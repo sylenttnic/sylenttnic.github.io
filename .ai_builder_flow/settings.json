@@ -1,0 +1,53 @@
+{
+  "fast_checks": [],
+  "escalation": {
+    "route": "Add one line to runs/triage/INBOX.md in sylentt-smb-site-generation (its form is at the top of that file), then end your turn. A question on the owner-only list goes to runs/work-queue/NIC-ACTIONS.md there as an N item instead.",
+    "owner_only": [
+      "anything on the Nic-only list in the project's approval protocol (sent to a real person, public or indexed, client handoff, infrastructure deletion, budget raise, what sites may claim)",
+      "adding a network host or a new download source",
+      "a change to a locked file"
+    ]
+  },
+  "protected_paths": {
+    "frozen": [
+      ".ai_builder_flow/tasks/**",
+      ".ai_builder_flow/decisions/**",
+      ".ai_builder_flow/handoffs/**",
+      ".ai_builder_flow/findings/**"
+    ],
+    "frozen_when_named": [
+      "tests/**",
+      "test/**",
+      "spec/**",
+      "**/__tests__/**",
+      "**/fixtures/**",
+      "**/testdata/**",
+      "**/test_*.py",
+      "**/*_test.py",
+      "**/*_test.go",
+      "**/*.test.*",
+      "**/*.spec.*",
+      "scripts/*-test.mjs"
+    ]
+  },
+  "gate": {
+    "mode": "trunk",
+    "max_changed_lines": 1200,
+    "size_exclude": [
+      "**/package-lock.json",
+      "**/npm-shrinkwrap.json",
+      "**/yarn.lock",
+      "**/pnpm-lock.yaml",
+      "**/poetry.lock",
+      "**/uv.lock",
+      "**/Pipfile.lock",
+      "**/Cargo.lock",
+      "**/go.sum",
+      "**/composer.lock",
+      "**/Gemfile.lock",
+      ".ai_builder_flow/core/**",
+      "docs/terms-archive/**"
+    ],
+    "test_command": "set -e; npm ci --no-audit --no-fund; npm run build; npm run check:copy; t='account-chat account-undo portal-section-colors rep-name rep-numbers rep-portal rep-requests welcome-signin welcome-words'; if [ -d ../sylentt-smb-site-generation/scripts ]; then t=\"$t account-photo account-registrant account-start-paid rep-playbook\"; else echo 'NOT RUN: account-photo, account-registrant, account-start-paid, rep-playbook (no sylentt-smb-site-generation beside this repo)'; fi; echo $t | tr ' ' '\\n' | xargs -P 4 -I{} node scripts/{}-test.mjs"
+  }
+}
