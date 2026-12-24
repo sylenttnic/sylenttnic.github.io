@@ -1,0 +1,41 @@
+{
+  "description": "ai_builder_flow loop controls, written by sync. Change them in ai_builder_flow, not here.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.ai_builder_flow/core/hooks/pre_tool_use.py\"",
+            "timeout": 30,
+            "statusMessage": "ai_builder_flow: checking protected paths"
+          }
+        ]
+      },
+      {
+        "matcher": "^mcp__.*([Mm]erge|push_files|create_or_update_file|delete_file)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.ai_builder_flow/core/hooks/pre_tool_use.py\"",
+            "timeout": 30,
+            "statusMessage": "ai_builder_flow: checking merges and default-branch writes"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.ai_builder_flow/core/hooks/stop.py\"",
+            "timeout": 600,
+            "statusMessage": "ai_builder_flow: running fast checks"
+          }
+        ]
+      }
+    ]
+  }
+}
