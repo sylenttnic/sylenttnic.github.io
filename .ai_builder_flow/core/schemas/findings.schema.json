@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ai_builder_flow review findings",
+  "description": "Output of the review-diff skill. A finding is blocking only with re-runnable evidence. validate_findings.py enforces the rules this schema cannot express.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["findings"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "severity", "category", "file", "line", "evidence"],
+        "properties": {
+          "id": {"type": "string", "description": "Short unique id, such as F1."},
+          "title": {"type": "string", "description": "One sentence stating the defect."},
+          "severity": {"type": "string", "enum": ["blocking", "deferred"]},
+          "category": {"type": "string", "enum": ["correctness", "security", "other"]},
+          "file": {"type": "string", "description": "Repository-relative path, or an empty string."},
+          "line": {"type": "integer", "description": "1-based line, or 0."},
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "command", "observed", "clause", "tool", "rule"],
+            "properties": {
+              "type": {"type": "string", "enum": ["failing_test", "reproduction", "check_clause", "scanner_hit", "none"]},
+              "command": {"type": "string", "description": "Command that reproduces it (failing_test, reproduction)."},
+              "observed": {"type": "string", "description": "The actual output or behaviour seen."},
+              "clause": {"type": "string", "description": "Quoted clause of the frozen 'done when' checks (check_clause)."},
+              "tool": {"type": "string", "description": "Scanner name (scanner_hit)."},
+              "rule": {"type": "string", "description": "Scanner rule id (scanner_hit)."}
+            }
+          }
+        }
+      }
+    }
+  }
+}
