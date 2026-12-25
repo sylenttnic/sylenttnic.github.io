@@ -217,7 +217,13 @@ export const WORDS = {
     "next": "Send us your own on your account page, or tell us to take the section out. Most changes are live within 2 business days.",
     "words": {
       "menu": "your menu, with placeholder dishes and prices",
-      "other": "placeholder words for your kind of business"
+      "other": "placeholder words for your kind of business",
+      "both": "placeholder words for your kind of business, and your menu, with placeholder dishes and prices"
+    },
+    "plural": {
+      "_source": "W427 (2): a design holding several samples; runs/client-launch/copy/W427-sample-plural-words.md in sylentt-smb-site-generation, decision-critic APPROVE (runs/client-launch/checks/W427-critic.md)",
+      "body": "The design you chose holds sections marked as samples: {sample_words}. They hold placeholders, not your details, so the site waits for you before it goes public.",
+      "next": "For each one, send us your own on your account page, or tell us to take the section out. Most changes are live within 2 business days."
     }
   },
   "lag": "This page is not always up to date. Changes asked for by email are not listed here.",

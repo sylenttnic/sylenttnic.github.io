@@ -19,7 +19,7 @@ type NotUsed = { position: number; count: number; place: 'hero' | 'gallery' | nu
 // W370 (3): an item the change guard refused, as the Worker passes it (the item's index and reason classes, never the guard's words)
 type Refused = { item: number; classes: string[] };
 type Req = { n: number; state: string | null; confirmed_at: string | null; trial: boolean; items: Item[]; not_used?: NotUsed[]; photo_items?: number; refused?: Refused[] };
-type Account = { name: string | null; ready: boolean; plan: 'trial' | 'paying' | null; trial_ends: string | null; design: number | null; site_url: string | null; requests: Req[]; sample_needed?: 'menu' | 'other' | null; undo?: boolean; start_paid?: { at: number; result: string } | null; start_paid_pending?: boolean };
+type Account = { name: string | null; ready: boolean; plan: 'trial' | 'paying' | null; trial_ends: string | null; design: number | null; site_url: string | null; requests: Req[]; sample_needed?: 'menu' | 'other' | null; sample_plural?: 'menu' | 'other' | 'both' | null; undo?: boolean; start_paid?: { at: number; result: string } | null; start_paid_pending?: boolean };
 type View = 'loading' | 'signed-out' | 'error' | 'ok';
 type Bill = 'idle' | 'opening' | 'not_ready' | 'not_available' | 'failed';
 // W34 "start paid now": the press's own states (the outcome itself is the account record's start_paid, written by client-sync)
@@ -178,8 +178,8 @@ export default function AccountClient() {
         ) : <P>{WORDS.site.not_yet}</P>}
         {/* W417 (row 129 (k)): the chosen design holds a sample, so the launch waits on the owner; the sample-needed email's words */}
         {(acct.sample_needed === 'menu' || acct.sample_needed === 'other') && <div data-sample-needed>
-          <P>{fill(WORDS.sample.body, 'sample_words', WORDS.sample.words[acct.sample_needed])}</P>
-          <P>{WORDS.sample.next}</P>
+          <P>{fill(acct.sample_plural ? WORDS.sample.plural.body : WORDS.sample.body, 'sample_words', WORDS.sample.words[acct.sample_plural ?? acct.sample_needed])}</P>
+          <P>{acct.sample_plural ? WORDS.sample.plural.next : WORDS.sample.next}</P>
         </div>}
       </section>}
       <section aria-labelledby="acct-plan" className="mb-10">
