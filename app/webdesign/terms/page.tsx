@@ -33,7 +33,7 @@ export default function TermsOfService() {
       </div>
       <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-ink mb-2">Terms of Service</h1>
       <p className="text-sm text-ink/60 pb-6 mb-8 border-b border-border">
-        Sylentt Partners LLC, doing business as Sylentt &middot; Effective 19 December 2026
+        Sylentt Partners LLC, doing business as Sylentt &middot; Effective 24 December 2026
       </p>
 
       <p className="text-lg text-ink/90 mb-8">
@@ -104,7 +104,7 @@ export default function TermsOfService() {
             <li>After the free 30 days, changes to colours, fonts or layout, or a switch to another of the designs we built for you. These are quoted separately.</li>
           </ul>
           <p className="mt-3">
-            Hosting, SSL, backups, uptime monitoring, security patches, unlimited tweaks during the free 30 days and unlimited content changes after that are included; see sections 3 and 6.
+            Hosting, SSL, backups, uptime monitoring, security patches, unlimited tweaks during the free 30 days and unlimited content changes after that are included; see sections 3 and 6. If you already own a domain, you make two changes to its settings and we connect your site to its www address.
           </p>
         </section>
 
