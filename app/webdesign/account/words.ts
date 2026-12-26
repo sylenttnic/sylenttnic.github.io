@@ -42,7 +42,7 @@ export const WORDS = {
       "undone": "Put back as it was",
       "stuck": "Not made yet.",
       "over-limit": "Not made, because the plan had a monthly limit when you sent it. We kept it. To have it made now, ask for it again.",
-      "quoted": "Outside the plan, so not made. Email support@sylentt.com if you want a price."
+      "quoted": "Outside the plan, so not made. It needs a quote, and we will email you about it."
     },
     "states_part": {
       "ready": "Made and checked, not live yet, apart from the photos marked not used below",
