@@ -277,6 +277,7 @@ export const WORDS = {
     "questions_heading": "Questions for you",
     "proposal_note": "Nothing is asked for until you press Send these changes. To change this list, write again below.",
     "design_swap_note": "Switching designs: the corrections we have recorded to your words and details, such as hours, services and descriptions, are applied to the new design, so nothing you corrected comes back. Any changes to your current design's colours or fonts do not carry over.",
+    "new_work_note": "The plan does not cover new pages or new features, in your free 30 days or after. For anything marked \"Outside the plan: asks for a quote\", pressing Send these changes asks us for a quote and does not start any work. Nothing is charged for it unless you agree to a price first.",
     "confirm_label": "Send these changes",
     "preview_label": "Preview these changes",
     "preview_heading": "Your home page, with the changes we can show",
@@ -302,7 +303,8 @@ export const WORDS = {
       "colours": "Colours",
       "fonts": "Fonts",
       "layout": "Moving or hiding sections",
-      "design-swap": "Switching designs"
+      "design-swap": "Switching designs",
+      "new-work": "Outside the plan: asks for a quote"
     },
     "kinds_changed": "The list above is not the latest one our system holds, so your changes were not sent. Please write again below and we will show you the up-to-date list, or email support@sylentt.com.",
     "not_taken": "We did not take this request, so nothing will be changed from it: our records do not show your plan as in its free 30 days or paid. If that is wrong, or you have just paid, please email support@sylentt.com and say which business it is.",

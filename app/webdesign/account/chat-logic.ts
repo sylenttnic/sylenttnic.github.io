@@ -63,6 +63,9 @@ export function confirmOutcome(status: number, body: unknown): ConfirmOutcome {
 /* Critic F6 (PLAN.md 9c): a list that switches designs says what carries over before it can be sent. */
 export const hasSwap = (p: Proposal | null) => !!p && p.items.some((i) => i.kind === 'design-swap');
 
+/* W701: a new page or new feature in the list: sending it asks for a quote, and the page says so above Send these changes. */
+export const hasNewWork = (p: Proposal | null) => !!p && p.items.some((i) => i.kind === 'new-work');
+
 /* The send button may confirm only a list that has at least one change in it. */
 export const canConfirm = (p: Proposal | null, conversation: string | null) => !!p && p.items.length > 0 && !!conversation && CONV.test(conversation);
 
@@ -134,7 +137,7 @@ export const markedRows = (e: PhotoError | null): number[] => (e && e.index !== 
 /* W401 (4) (triage 2026-11-19 T5): each item is shown with its kind in plain words, and the confirm sends the kinds shown, in
    order; the Worker records nothing whose kinds differ. A removal (wanted begins Remove: "...", the change guard's
    QUOTED_REMOVAL shape) is shown as one whatever its kind field, so the owner sees it is taking words off. */
-export type KindKey = 'words' | 'removal' | 'photo' | 'colours' | 'fonts' | 'layout' | 'design-swap';
+export type KindKey = 'words' | 'removal' | 'photo' | 'colours' | 'fonts' | 'layout' | 'design-swap' | 'new-work';
 /* decision-critic condition 1 (W401-kind-words-critic): the removal label only for a WORDS item; a layout or photo item keeps its
    own kind's label (its wanted still begins Remove:), and the kinds the page sends are always the items' real kinds */
 /* W414 (g): a HINT only. The change guard's QUOTED_REMOVAL (sylenttnic/sylentt-smb-site-generation,
@@ -143,7 +146,7 @@ export type KindKey = 'words' | 'removal' | 'photo' | 'colours' | 'fonts' | 'lay
 const REMOVAL_SHAPE = /^\s*(?:please\s+)?(?:remove|delete|take\s+(?:down|off|out)|get\s+rid\s+of)\b\s*(?:the\s+(?:words?|line|sentence|text)\s*)?:?\s*["\u201c]/i;
 export function kindOf(i: Item): KindKey {
   if (i.kind === 'words' && REMOVAL_SHAPE.test(i.wanted)) return 'removal';
-  const own: readonly string[] = ['words', 'photo', 'colours', 'fonts', 'layout', 'design-swap'];
+  const own: readonly string[] = ['words', 'photo', 'colours', 'fonts', 'layout', 'design-swap', 'new-work'];
   return own.includes(i.kind) ? (i.kind as KindKey) : 'words';
 }
 export const kindsOf = (p: Proposal | null) => (p ? p.items.map((i) => i.kind) : []);

@@ -121,6 +121,16 @@ say(words.includes('"photos"') && pMissing.length === 0 && /\{width\}/.test(phot
 const missing = [...used].filter((k) => !new RegExp(`"${k}":`).test(words.slice(words.indexOf('"chat"'))));
 say(words.includes('"chat"') && missing.length === 0, `every word the panel shows is in WORDS.chat${missing.length ? ` (missing: ${missing.join(', ')})` : ''}`);
 say(!/[–—]/.test(panel + words) && /[—]/.test('a — b'), 'no em or en dash in the panel or its words (and the grep sees one when there is one)');
+/* W701: a new page or new feature is labelled as a quote, and the note above Send says so with the same label. */
+{
+  const nw = { items: [{ kind: 'new-work', target: 'site', wanted: 'add a page for our gallery' }], out_of_scope: [], questions: [] }, label = WORDS.chat.kinds['new-work'];
+  say(L.hasNewWork(nw) && !L.hasNewWork(prop) && !L.hasNewWork(null) && L.kindOf(nw.items[0]) === 'new-work', 'W701: a new-work item is recognised and shown under its own label');
+  say(typeof label === 'string' && /quote/.test(label) && WORDS.chat.new_work_note.includes(`"${label}"`) && /does not start any work/.test(WORDS.chat.new_work_note), 'W701: the note quotes the label word for word and says nothing starts');
+  const shown = (src) => { const n = src.indexOf('{hasNewWork(proposal) && <p'), b = src.indexOf('onClick={sendChanges}'); return n > 0 && b > n && src.includes('{W.new_work_note}'); };
+  const none = panel.replace(/\s*\{hasNewWork\(proposal\) && <p[^\n]*\n/, '\n');
+  say(shown(panel) && none !== panel && !shown(none), 'W701: the note renders above Send these changes; MUTANT: a panel without it is caught');
+}
+
 /* W401 (4): each item shows its kind in plain words, and the confirm sends the kinds shown; a mismatch reads kinds_changed */
 {
   const K = WORDS.chat.kinds ?? {};

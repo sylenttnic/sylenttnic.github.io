@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { WORDS } from './words';
 import { previewOutcome, previewable } from './chat-logic';
-import { MAX_CHARS, canConfirm, chatOutcome, hasSwap, confirmOutcome, kindOf, kindsOf, wantedHashes, shownWanted, needsPhoto, photoPreflight, photoOutcome, fillPhoto, markedRows, PER_FILE, PHOTO_TYPES, type ChatErrorKey, type Proposal, type Place, type PhotoError } from './chat-logic';
+import { MAX_CHARS, canConfirm, chatOutcome, hasSwap, hasNewWork, confirmOutcome, kindOf, kindsOf, wantedHashes, shownWanted, needsPhoto, photoPreflight, photoOutcome, fillPhoto, markedRows, PER_FILE, PHOTO_TYPES, type ChatErrorKey, type Proposal, type Place, type PhotoError } from './chat-logic';
 
 // The chat panel (W311, rows 118 and 58; PLAN.md 9b steps 2 to 4). Rendered only inside the signed-in account page.
 // A message goes to the Worker's POST /change/chat with this tab's session; the Worker answers a list of the changes it
@@ -130,6 +130,7 @@ export default function ChatPanel({ onSignedOut }: { onSignedOut: () => void }) 
           {proposal.items.length > 0 && <>
             <p className="text-sm text-ink/80 font-sans mb-3">{W.proposal_note}</p>
             {hasSwap(proposal) && <p className="text-sm text-ink/90 font-sans font-semibold mb-3" data-swap-note>{W.design_swap_note}</p>}
+            {hasNewWork(proposal) && <p className="text-sm text-ink/90 font-sans font-semibold mb-3" data-new-work-note>{W.new_work_note}</p>}
             {needsPhoto(proposal) && (
               <fieldset className="mb-4 border border-ink/15 rounded-lg p-4" data-chat-photos>
                 <legend className="font-semibold text-ink font-sans px-1">{WP.heading}</legend>
