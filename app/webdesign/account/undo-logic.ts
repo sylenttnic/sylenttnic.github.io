@@ -8,7 +8,10 @@ export type UndoOutcome = { kind: 'signed-out' } | { kind: 'done'; key: UndoKey 
    live-mode client, until the live undo leg exists; the Worker refuses it there too) */
 export function undoOffered(requests: { n: number; state: string | null }[], n: number, undo?: boolean): boolean {
   if (undo === false || !requests.length) return false;
-  const newest = requests.reduce((a, b) => (b.n > a.n ? b : a));
+  // W303: a quoted request changed nothing on the site, so it is not the latest change (the Worker reads it the same way)
+  const made = requests.filter((r) => r.state !== 'quoted' && r.state !== 'over-limit');
+  if (!made.length) return false;
+  const newest = made.reduce((a, b) => (b.n > a.n ? b : a));
   return newest.n === n && newest.state === 'done';
 }
 
