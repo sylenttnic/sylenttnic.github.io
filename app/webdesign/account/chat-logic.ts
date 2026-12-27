@@ -2,7 +2,8 @@
 // The Worker's answers (sylentt-smb-site-generation worker-clients/src/change.js and confirm.js) map to one panel state each.
 // Nothing here sends anything: the confirm is posted only from the "Send these changes" button (ChatPanel.tsx).
 
-export type Item = { kind: string; target: string; wanted: string; owner_statements?: string[] };
+// quoted (W711): the Worker says this item would be quoted, not made, by the rule that later records it (its change.js `labelled`)
+export type Item = { kind: string; target: string; wanted: string; owner_statements?: string[]; quoted?: boolean };
 export type Proposal = { items: Item[]; out_of_scope: string[]; questions: string[] };
 export type ChatErrorKey = 'too_long' | 'paused' | 'daily_limit' | 'not_available' | 'not_understood' | 'refused' | 'failed';
 export type ChatOutcome =
@@ -63,8 +64,10 @@ export function confirmOutcome(status: number, body: unknown): ConfirmOutcome {
 /* Critic F6 (PLAN.md 9c): a list that switches designs says what carries over before it can be sent. */
 export const hasSwap = (p: Proposal | null) => !!p && p.items.some((i) => i.kind === 'design-swap');
 
-/* W701: a new page or new feature in the list: sending it asks for a quote, and the page says so above Send these changes. */
-export const hasNewWork = (p: Proposal | null) => !!p && p.items.some((i) => i.kind === 'new-work');
+/* W701: a new page or new feature in the list: sending it asks for a quote, and the page says so above Send these changes. W711: so
+   does any item the Worker marks quoted (colours, fonts, layout or a design switch once the free days have ended). */
+const asksQuote = (i: Item) => i.kind === 'new-work' || i.quoted === true;
+export const hasNewWork = (p: Proposal | null) => !!p && p.items.some(asksQuote);
 
 /* The send button may confirm only a list that has at least one change in it. */
 export const canConfirm = (p: Proposal | null, conversation: string | null) => !!p && p.items.length > 0 && !!conversation && CONV.test(conversation);
@@ -145,6 +148,7 @@ export type KindKey = 'words' | 'removal' | 'photo' | 'colours' | 'fonts' | 'lay
    used only to label a row. scripts/studio/quoted-removal-copy-control.mjs in that repo fails when the two differ: change both. */
 const REMOVAL_SHAPE = /^\s*(?:please\s+)?(?:remove|delete|take\s+(?:down|off|out)|get\s+rid\s+of)\b\s*(?:the\s+(?:words?|line|sentence|text)\s*)?:?\s*["\u201c]/i;
 export function kindOf(i: Item): KindKey {
+  if (asksQuote(i)) return 'new-work';   // its label is "Outside the plan: asks for a quote"; the kind sent stays the item's own (kindsOf)
   if (i.kind === 'words' && REMOVAL_SHAPE.test(i.wanted)) return 'removal';
   const own: readonly string[] = ['words', 'photo', 'colours', 'fonts', 'layout', 'design-swap', 'new-work'];
   return own.includes(i.kind) ? (i.kind as KindKey) : 'words';
