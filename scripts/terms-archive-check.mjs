@@ -12,6 +12,17 @@
 // version was superseded on the day the next took effect, and the last row was
 // superseded on the day the published terms page names.
 //
+// Each page is also judged on its own date (the 19 December release changed the
+// terms alone, so the refunds page rightly keeps 7 December). For terms and refunds
+// alike: the page states exactly one Effective date; that is the date the README's
+// "Current versions" table gives it; the page is byte for byte its copy in the newest
+// folder, so an edit nobody archived is refused; and a page whose words differ from
+// the version before carries a later date than that version did. A page's date is this
+// release's, or the one it carried before.
+//
+// The pipeline repo's scripts/webdesign-terms-control.mjs runs `problems` from here,
+// so these rules are stated once.
+//
 // It proves it can fail before it reads the repo: each fixture below is a release
 // with one step skipped, and each must be refused.
 //
@@ -20,9 +31,10 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-const PAGE = "app/webdesign/terms/page.tsx";
+const PAGES = { terms: "app/webdesign/terms/page.tsx", refunds: "app/webdesign/refunds/page.tsx" };
+const PAGE = PAGES.terms;
 const ARCHIVE = "docs/terms-archive";
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
@@ -36,6 +48,33 @@ const effective = (source) => {
   const m = /Effective (\d{1,2} [A-Z][a-z]+ \d{4})/.exec(source);
   return m ? iso(m[1]) : null;
 };
+
+/** What a page says, without its code: a changed class or import is not a changed term. */
+const words = (source) => source.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/^import .*$/gm, " ").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+/** Each page against its own date: `newest` is the current version's folder, `before` the last superseded one. */
+function pageProblems(root, table, newest, before) {
+  const out = [];
+  for (const [page, file] of Object.entries(PAGES)) {
+    const source = readFileSync(join(root, file), "utf8");
+    const dates = [...source.matchAll(/\bEffective\b\s*(\d{1,2} [A-Z][a-z]+ \d{4})?/g)].map((m) => (m[1] ? iso(m[1]) : null));
+    if (dates.length !== 1 || !dates[0]) { out.push(`${file} must state exactly one "Effective <day> <month> <year>" (it has ${dates.length}${dates.length === 1 ? ", with no date that can be read" : ""})`); continue; }
+    const [date] = dates;
+    const listed = [...table.matchAll(new RegExp(`^\\| ${page} \\| ([^|]+) \\|`, "gm"))].map((m) => iso(m[1]));
+    if (listed.length !== 1 || listed[0] !== date) out.push(`${file} is Effective ${date}, and ${ARCHIVE}/README.md "Current versions" gives ${page} ${listed.length === 1 ? listed[0] : `${listed.length} rows`}`);
+    const copy = join(root, ARCHIVE, newest, `${page}.page.tsx`);
+    if (!existsSync(copy)) out.push(`${ARCHIVE}/${newest}/${page}.page.tsx is missing: a release archives both pages, changed or not`);
+    else if (readFileSync(copy, "utf8") !== source) out.push(`${file} is not its archived copy ${ARCHIVE}/${newest}/${page}.page.tsx: a page is edited, dated and archived in one act`);
+    const old = join(root, ARCHIVE, before, `${page}.page.tsx`);
+    if (!existsSync(old)) continue;   // the chain above names it as missing
+    const was = readFileSync(old, "utf8");
+    /* a page is dated by the release it is part of, or was not touched by it: a refunds-only release has no folder of its own, so its
+       outgoing words would be overwritten and lost */
+    if (date !== newest && date !== effective(was)) out.push(`${file} is Effective ${date}, which is neither this release's date (${newest}) nor the date it carried before (${effective(was)}): a refunds-only release cannot be archived yet (${ARCHIVE}/README.md)`);
+    if (words(was) !== words(source) && !(date > (effective(was) ?? "9999"))) out.push(`${file} does not say what the ${before} version said, and its Effective date (${date}) is not later than that copy's (${effective(was)})`);
+  }
+  return out;
+}
 
 export function problems(root) {
   const out = [];
@@ -57,20 +96,25 @@ export function problems(root) {
       ? `the row for ${row.version} says it was superseded on ${row.until}, and the next version is ${next}`
       : `the terms page is Effective ${next}, and the archive's last version (${row.version}) was superseded on ${row.until}: the version in between is not archived (steps 1 to 4 of ${ARCHIVE}/README.md)`);
   });
-  for (const d of readdirSync(join(root, ARCHIVE), { withFileTypes: true })) if (d.isDirectory() && !rows.some((r) => r.version === d.name)) out.push(`${ARCHIVE}/${d.name}/ has no row in the README`);
-  return out;
+  for (const d of readdirSync(join(root, ARCHIVE), { withFileTypes: true })) if (d.isDirectory() && d.name !== current && !rows.some((r) => r.version === d.name)) out.push(`${ARCHIVE}/${d.name}/ has no row in the README`);
+  return [...out, ...pageProblems(root, table, current, rows.at(-1).version)];
 }
 
 function provesItCanFail() {
-  const page = (date) => `<p>Sylentt &middot; Effective ${date}</p>`;
+  const page = (date, text = "The same words.") => `<p>Sylentt &middot; Effective ${date}</p><p>${text}</p>`;
+  const current = (terms, refunds) => `## Current versions\n\n| Page | Effective |\n|---|---|\n| terms | ${terms} |\n| refunds | ${refunds} |\n`;
+  const ROWS = "| Version | Effective | Superseded | Files |\n|---|---|---|---|\n| 2026-01-02 | 2 January 2026 | 5 February 2026 | x |\n| 2026-02-05 | 5 February 2026 | 9 March 2026 | x |\n";
   const run = (change) => {
     const root = mkdtempSync(join(tmpdir(), "terms-archive-"));
     try {
       const put = (file, text) => { mkdirSync(dirname(join(root, file)), { recursive: true }); writeFileSync(join(root, file), text); };
-      put(PAGE, page("9 March 2026"));
-      put(`${ARCHIVE}/README.md`, "| Version | Effective | Superseded | Files |\n|---|---|---|---|\n| 2026-01-02 | 2 January 2026 | 5 February 2026 | x |\n| 2026-02-05 | 5 February 2026 | 9 March 2026 | x |\n");
+      // the passing case is the 19 December one: the terms moved on, the refunds page did not change
+      const release = (name, text) => { put(PAGES[name], text); put(`${ARCHIVE}/2026-03-09/${name}.page.tsx`, text); };
+      release("terms", page("9 March 2026", "New words."));
+      release("refunds", page("2 January 2026"));
+      put(`${ARCHIVE}/README.md`, ROWS + current("9 March 2026", "2 January 2026"));
       for (const [v, d] of [["2026-01-02", "2 January 2026"], ["2026-02-05", "5 February 2026"]]) for (const p of ["terms", "refunds"]) put(`${ARCHIVE}/${v}/${p}.page.tsx`, page(p === "refunds" ? "2 January 2026" : d));
-      change({ put, drop: (f) => rmSync(join(root, f), { recursive: true }) });
+      change({ put, release, drop: (f) => rmSync(join(root, f), { recursive: true }) });
       return problems(root).length;
     } finally { rmSync(root, { recursive: true, force: true }); }
   };
@@ -81,15 +125,28 @@ function provesItCanFail() {
     "the new terms saved in the old version's folder": ({ put }) => put(`${ARCHIVE}/2026-02-05/terms.page.tsx`, page("9 March 2026")),
     "a version missing from the middle": ({ put }) => put(`${ARCHIVE}/README.md`, "| 2026-01-02 | 2 January 2026 | 1 February 2026 | x |\n| 2026-02-05 | 5 February 2026 | 9 March 2026 | x |\n"),
     "a terms page with no date": ({ put }) => put(PAGE, "<p>Sylentt</p>"),
+    "refunds words changed and archived in a terms release, the date forgotten": ({ release }) => release("refunds", page("2 January 2026", "Other words.")),
+    "refunds words changed with neither a date nor a copy": ({ put }) => put(PAGES.refunds, page("2 January 2026", "Other words.")),
+    "a silent edit of the terms": ({ put }) => put(PAGE, page("9 March 2026", "New words, amended.")),
+    "the refunds page rolled back to an older copy": ({ release, put }) => { release("refunds", page("9 March 2026", "Other words.")); put(`${ARCHIVE}/README.md`, ROWS + current("9 March 2026", "9 March 2026")); put(PAGES.refunds, page("2 January 2026")); },
+    "a refunds page with no date": ({ release }) => release("refunds", "<p>Sylentt</p><p>The same words.</p>"),
+    "two dates on one page": ({ release }) => release("refunds", `${page("2 January 2026")}<p>Effective 9 March 2026</p>`),
+    "a refunds-only release that overwrites its copy": ({ release, put }) => { release("refunds", page("12 March 2026", "Later words.")); put(`${ARCHIVE}/README.md`, ROWS + current("9 March 2026", "12 March 2026")); },
+    "a refunds page given a date of no release": ({ release, put }) => { release("refunds", page("20 February 2026", "Other words.")); put(`${ARCHIVE}/README.md`, ROWS + current("9 March 2026", "20 February 2026")); },
+    "the unchanged page left out of the newest folder": ({ drop }) => drop(`${ARCHIVE}/2026-03-09/refunds.page.tsx`),
+    "a README that gives the page another date": ({ put }) => put(`${ARCHIVE}/README.md`, ROWS + current("9 March 2026", "9 March 2026")),
+    "a README with no current versions": ({ put }) => put(`${ARCHIVE}/README.md`, ROWS),
   };
   const missed = Object.entries(mustFail).filter(([, change]) => run(change) === 0).map(([name]) => name);
   if (run(() => {}) !== 0) missed.push("a complete archive, which was refused");
   return missed;
 }
 
-const missed = provesItCanFail();
-const found = problems(join(dirname(fileURLToPath(import.meta.url)), ".."));
-for (const m of missed) console.error(`terms-archive-check: its own test does not hold: ${m}`);
-for (const f of found) console.error(`terms-archive-check: ${f}`);
-if (missed.length || found.length) process.exit(1);
-console.log("terms-archive-check: every replaced version of the terms is archived.");
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const missed = provesItCanFail();
+  const found = problems(join(dirname(fileURLToPath(import.meta.url)), ".."));
+  for (const m of missed) console.error(`terms-archive-check: its own test does not hold: ${m}`);
+  for (const f of found) console.error(`terms-archive-check: ${f}`);
+  if (missed.length || found.length) process.exit(1);
+  console.log("terms-archive-check: every replaced version of the terms is archived, and each page is its own archived copy under its own date.");
+}

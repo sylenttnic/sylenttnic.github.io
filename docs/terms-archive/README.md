@@ -4,6 +4,18 @@
 customer paid. When the pages change, the earlier version is kept here, so the version a
 customer started under can be shown to them. This folder is not served.
 
+## Current versions
+
+The published pages and the date each one carries. A page that a release does not change keeps its date. The newest
+folder, named by the terms page's date, holds a copy of both pages as they are published.
+
+| Page | Effective | Copy |
+|---|---|---|
+| terms | 19 December 2026 | `2026-12-19/terms.page.tsx` |
+| refunds | 7 December 2026 | `2026-12-19/refunds.page.tsx` |
+
+## Superseded versions
+
 | Version | Effective | Superseded | Files | Why superseded |
 |---|---|---|---|---|
 | 2026-09-13 | 13 September 2026 | 5 October 2026 | `2026-09-13/terms.page.tsx`, `2026-09-13/refunds.page.tsx` (source as served until 2026-10-05, from commit `d614472`), and the built HTML of both pages under `2026-09-13/served/` | The 12-month handover and the buyout were removed from the offer (pipeline repo `standards/owner-decisions.md` rows 59 and 69 (f); queue item W41). A customer whose plan started before 5 October 2026 keeps these terms (row 59). |
@@ -21,9 +33,14 @@ customer started under can be shown to them. This folder is not served.
 
 ## Releasing a new version (one act)
 
-1. Archive the version being replaced here: its page sources and the served HTML read back, and a row in the table above.
-   `npm run check:copy` refuses the landing and the deploy when this is missing (`scripts/terms-archive-check.mjs`).
-2. Change the pages and their Effective date.
+1. Give the version being replaced its row under "Superseded versions". Its folder already holds both page sources; add the
+   served HTML read back.
+2. Change the pages, and the Effective date of each page you change. A page you do not change keeps its date.
+   Then copy **both** pages, changed or not, to a new folder named by the terms page's new date, and move "Current versions"
+   to the new dates and folder. `npm run check:copy` refuses the landing and the deploy when any of steps 1 and 2 is missing
+   (`scripts/terms-archive-check.mjs`), an edit made without its copy included.
+   A release that changes the refunds page alone is refused: folders are named by the terms page's date, so there is no
+   folder to keep its outgoing words in. Settle how to archive one before making one.
 3. In the same act, move the pipeline repo's `runs/clients/terms-version.json` (`sylenttnic/sylentt-smb-site-generation`):
    `current` and `since` to the new Effective date, with a line in its `note`. Every new client records that file's `current`
    as its `terms_version` at the moment it is created, so a client started between the website change and the file move records
