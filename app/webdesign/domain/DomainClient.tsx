@@ -35,7 +35,7 @@ export default function DomainClient() {
   useEffect(() => {
     const s = readSession();
     setSession(s); setReady(true);
-    if (s) load(s).catch(() => {});
+    if (s) load(s).catch((e) => console.error('domain page: the saved domain was not read', e));   // the form still works; no words, nothing false said
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -49,11 +49,11 @@ export default function DomainClient() {
       else if (r.status === 400) setErr(j.error === 'not-connectable' ? WORDS.errors['not-connectable'] : WORDS.errors['not-a-domain']);
       // any other failure (a server error) shows no words: the not-a-domain line would be false (decision-critic W35)
       else setD(j as Domain);
-    } catch { /* a network failure: the form stays as it was, nothing false said */ } finally { setBusy(false); }
+    } catch (e) { console.error('domain page: the domain was not sent', e); /* a network failure: the form stays as it was, nothing false said */ } finally { setBusy(false); }
   }
 
   async function copy(text: string) {
-    try { await navigator.clipboard.writeText(text); setCopied(text); setTimeout(() => setCopied(null), 2000); } catch { /* the value stays on screen to copy by hand */ }
+    try { await navigator.clipboard.writeText(text); setCopied(text); setTimeout(() => setCopied(null), 2000); } catch (e) { console.error('domain page: not copied', e); /* the value stays on screen to copy by hand */ }
   }
 
   const H = ({ children }: { children: React.ReactNode }) => <h1 className="font-display text-3xl md:text-4xl font-bold tracking-tight text-ink mb-6">{children}</h1>;
