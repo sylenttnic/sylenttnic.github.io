@@ -35,5 +35,9 @@ say(posts.length === 1 && /async function sendUndo\(n: number\) \{[\s\S]{0,600}\
 const calls = src.match(/sendUndo\(/g) ?? [];
 say(calls.length === 2 && /onClick=\{\(\) => sendUndo\(r\.n\)\}[^>]*>\{WORDS\.undo\.confirm_yes\}/.test(src), 'sendUndo is called only by the confirm button');
 say(!/useEffect\([\s\S]{0,400}sendUndo/.test(src), 'never sent from an effect');
+{ // W728: two tests of this page that the gate's list does not name are run by this one, which it does
+  const { spawnSync } = await import('node:child_process');
+  for (const t of ['account-undo-quoted-test', 'account-quote-label-test']) { const r = spawnSync(process.execPath, [path.join(ROOT, `scripts/${t}.mjs`)], { stdio: 'inherit' }); say(r.status === 0, `${t} holds`); }
+}
 console.log(bad ? `account-undo-test: ${bad} FAILED` : 'account-undo-test: every arm holds');
 process.exit(bad ? 1 : 0);

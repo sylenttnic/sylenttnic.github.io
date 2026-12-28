@@ -32,6 +32,13 @@ folder, named by the terms page's date, holds a copy of both pages as they are p
 | 2026-12-07 | 7 December 2026 | 19 December 2026 | `2026-12-07/terms.page.tsx`, `2026-12-07/refunds.page.tsx` (source as served until 2026-12-20T00:16Z, from commit `8d5a86b`; archived on 2026-12-24 from source, no served HTML was captured) | Section 8's first sentence now also names photos the business posted on social media (pipeline repo `standards/owner-decisions.md` row 146; commit `a41dc90`). Section 6 of the archived text was amended in place on 2026-12-11, before any customer had started under it: the free-30-days tweaks name "your own photos" (row 128). The refunds page did not change and keeps its 7 December date. Money, refunds, cancellation and the free 30 days are unchanged. A customer whose plan started before 19 December 2026 keeps these terms (section 14). |
 | 2026-12-19 | 19 December 2026 | 27 December 2026 | `2026-12-19/terms.page.tsx`, `2026-12-19/refunds.page.tsx` (source as served until 2026-12-27, from commit `a41dc90`), and the served HTML of both pages read back on 2026-12-24 (`2026-12-19/served/`) | Section 5 gains one sentence: a customer who already owns a domain makes two changes to its settings and we connect the site to its www address (pipeline repo `standards/owner-decisions.md` row 58 (f), queue item W35; Nic, 2026-11-22: "N184 yes", its existing-domain clause, and 2026-12-27: "N226 agreed."; the clause on registering a domain stays out, N187 A). The refunds page did not change and keeps its 7 December date. Money, refunds, cancellation and the free 30 days are unchanged. A customer whose plan started before 27 December 2026 keeps these terms (section 14). |
 
+## Refunds-only versions
+
+Releases that changed the refunds page and not the terms page. None yet.
+
+| Version | Effective | Files | Why |
+|---|---|---|---|
+
 ## Releasing a new version (one act)
 
 1. Give the version being replaced its row under "Superseded versions". Its folder already holds both page sources; add the
@@ -40,11 +47,16 @@ folder, named by the terms page's date, holds a copy of both pages as they are p
    Then copy **both** pages, changed or not, to a new folder named by the terms page's new date, and move "Current versions"
    to the new dates and folder. `npm run check:copy` refuses the landing and the deploy when any of steps 1 and 2 is missing
    (`scripts/terms-archive-check.mjs`), an edit made without its copy included.
-   A release that changes the refunds page alone is refused: folders are named by the terms page's date, so there is no
-   folder to keep its outgoing words in. Settle how to archive one before making one.
+   **A release that changes the refunds page alone:** give the page its new date, copy it to `refunds-<its date>/refunds.page.tsx`,
+   add its row under "Refunds-only versions" (first cell `refunds YYYY-MM-DD`; never the date of a terms release, whose own
+   folder holds both pages), and move the refunds line of "Current versions". The terms page, its folder and
+   its date stay as they are. The outgoing words are the copy in the folder before it.
+   An archived copy is never edited or removed once it is on the default branch, not even before a customer starts under it: an
+   amended page takes a new date and a new folder. A changed link target counts as a changed page.
+   A change to a page's code alone (a class, an import) is refused too, because the page and its copy must be the same bytes.
 3. In the same act, move the pipeline repo's `runs/clients/terms-version.json` (`sylenttnic/sylentt-smb-site-generation`):
-   `current` and `since` to the new Effective date, with a line in its `note`. Every new client records that file's `current`
-   as its `terms_version` at the moment it is created, so a client started between the website change and the file move records
+   `current` and `since` to the terms page's new Effective date, `refunds` to the refunds page's, with a line in its `note`. Every new client records that file's `current`
+   as its `terms_version`, and its `refunds` as its `refunds_version`, at the moment it is created, so a client started between the website change and the file move records
    the wrong version (W601: Effective 6 December was served from 2026-12-06T17:20Z while the file still read 2026-12-02).
 4. The pipeline's `scripts/client-health.mjs` (client-launch standing check 4, run every work-queue fire) reads the served
-   `/webdesign/terms/` Effective date against that file and reports any difference as a finding.
+   `/webdesign/terms/` and `/webdesign/refunds/` Effective dates against that file and reports any difference as a finding.
