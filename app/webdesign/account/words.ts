@@ -354,6 +354,14 @@ export const WORDS = {
       "body": "They are on file for {name}. You can change them until we start registering {name}: fill in the form again and save, and the new details replace the old ones.",
       "change_button": "Change these details"
     },
+    "started": {
+      "title": "We have started registering {name}",
+      "body": "We are using the details you gave us, so they can no longer be changed on this page. Once {name} is recorded as registered, this page will say so. If something in your details is wrong, email support@sylentt.com and say which business it is."
+    },
+    "stalled": {
+      "title": "We cannot yet confirm that {name} is registered",
+      "body": "We started registering {name} at least two days ago, and this page has no record that it was completed. It may not have gone through. That does not mean you did anything wrong. While your plan is running, it is ours to sort out: our system reports it to us. You have not been charged anything extra for the domain, and this does not take your site down. If you have a question, or something in your details is wrong, email support@sylentt.com and say which business it is."
+    },
     "bought": {
       "title": "{name} is registered",
       "body": "Your domain is registered in your business's name, so the details you gave can no longer be changed on this page. If something in them is wrong, email support@sylentt.com and say which business it is."

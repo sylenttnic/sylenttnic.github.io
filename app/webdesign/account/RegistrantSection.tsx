@@ -14,14 +14,16 @@ const R = WORDS.registrant;
 const ERRORS = R.errors as Record<string, string>;
 export const FIELDS = ['organization', 'name', 'email', 'phone', 'street', 'city', 'state', 'postal_code'] as const;
 type Field = (typeof FIELDS)[number];
-type NewDomain = { pick: { name: string } | null; registrant_on_file: boolean; bought: boolean };
+type NewDomain = { pick: { name: string } | null; registrant_on_file: boolean; bought: boolean; registration?: 'started' | 'stalled' | null };
 type St = 'idle' | 'sending' | 'error';
 const fill = (s: string, name: string) => s.split('{name}').join(name);
 
-/* which block shows, from the Worker's read alone: none (no pick), bought, saved (a valid record on file), or the form */
-export function registrantView(d: NewDomain | null, editing: boolean): 'none' | 'bought' | 'saved' | 'form' {
+/* which block shows, from the Worker's read alone: none (no pick), bought, a registration begun and not done (W688 (5): started, or
+   stalled after two days; the Worker refuses every save while it stands, so no form), saved (a valid record on file), or the form */
+export function registrantView(d: NewDomain | null, editing: boolean): 'none' | 'bought' | 'started' | 'stalled' | 'saved' | 'form' {
   if (!d?.pick?.name) return 'none';
   if (d.bought) return 'bought';
+  if (d.registration === 'started' || d.registration === 'stalled') return d.registration;
   if (d.registrant_on_file && !editing) return 'saved';
   return 'form';
 }
@@ -77,6 +79,7 @@ export default function RegistrantSection({ onSignedOut }: { onSignedOut: () => 
   return (
     <section aria-labelledby="acct-registrant" className="mb-10" data-registrant={v}>
       {v === 'bought' && <><H2>{fill(R.bought.title, name)}</H2><P>{R.bought.body}</P></>}
+      {(v === 'started' || v === 'stalled') && <><H2>{fill(R[v].title, name)}</H2><P>{fill(R[v].body, name)}</P></>}
       {v === 'saved' && <><H2>{R.saved.title}</H2><P>{fill(R.saved.body, name)}</P>
         <p className="mb-4"><button type="button" onClick={() => { setEditing(true); setErr(null); setSt('idle'); }} className={btn}>{R.saved.change_button}</button></p></>}
       {v === 'form' && <>
