@@ -220,8 +220,8 @@ export default function AccountClient() {
           </>}
         </section>;
       })()}
-      {/* W34 (row 58 (e)): the registrant details, shown only once a new domain is picked and until it is bought */}
-      {acct.ready && <RegistrantSection onSignedOut={() => setView('signed-out')} />}
+      {/* W34, W724 (row 58 (e)): asking for a new domain and picking one, then the registrant details until it is bought */}
+      {acct.ready && <RegistrantSection plan={acct.plan} onSignedOut={() => setView('signed-out')} />}
       {acct.ready && <section aria-labelledby="acct-billing" className="mb-10">
         <H2 id="acct-billing">{WORDS.billing.heading}</H2>
         <P>{WORDS.billing.body}</P>
