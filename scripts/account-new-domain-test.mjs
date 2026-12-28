@@ -20,6 +20,8 @@ const ND = { ok: true, wanted: false, offer: [], offer_at: null, pick: null, reg
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const named = (s, n) => s.split('{name}').join(n);
 
+/* the arm after each wait reads the page and fails by itself; this says why it had to */
+const late = (e) => console.log(`  the line did not show in time: ${String(e.message).split('\n')[0]}`);
 let bad = 0;
 const say = (ok, what) => { if (!ok) bad++; console.log(`${ok ? '  ok  ' : '  FAIL'} ${what}`); };
 const srv = http.createServer((req, res) => {
@@ -77,13 +79,13 @@ try {
     const { page, sec } = await open(offered, { post: { status, body: { error: code } } });
     await sec.getByRole('button', { name: named(N.choose.pick_button, COM.name) }).click();
     const line = N.errors[code] ?? N.errors.failed;
-    await page.getByText(line).waitFor({ timeout: 5000 }).catch(() => {});
+    await page.getByText(line).waitFor({ timeout: 5000 }).catch(late);
     const s = await seen(sec);
     say(s.t.includes(line) && (s.states === 'choose') === ['not-offered', 'something-new'].includes(code), `${code}: its own line, the list ${['not-offered', 'something-new'].includes(code) ? 'kept' : 'closed'}`);
     await page.close();
   }
   { const { page, reg } = await open({ ...offered, pick: COM }, { post: { status: 409, body: { error: 'registration-in-progress' } } });
-    await reg.locator('form button[type="submit"]').click(); await page.getByText(R.errors['registration-in-progress']).waitFor({ timeout: 5000 }).catch(() => {});
+    await reg.locator('form button[type="submit"]').click(); await page.getByText(R.errors['registration-in-progress']).waitFor({ timeout: 5000 }).catch(late);
     const t = await reg.innerText();
     say(t.includes(R.errors['registration-in-progress']) && t.includes(named(R.started.title, COM.name)) && (await reg.locator('form').count()) === 0, 'a form open when the registration starts closes on the refusal, with the reason');
     await page.close(); }
@@ -91,7 +93,7 @@ try {
     say((await sec.innerText()).includes(N.errors['has-existing-domain']) && (await reg.count()) === 0 && (await sec.getByRole('button').count()) === 0, 'a domain of their own saved after a pick: says so, and nothing says the pick will be registered');
     await page.close(); }
   { const { page, sec, reg } = await open({ ...offered, pick: COM }, { post: { status: 409, body: { error: 'has-existing-domain' } } });
-    await reg.locator('form button[type="submit"]').click(); await page.getByText(N.errors['has-existing-domain']).waitFor({ timeout: 5000 }).catch(() => {});
+    await reg.locator('form button[type="submit"]').click(); await page.getByText(N.errors['has-existing-domain']).waitFor({ timeout: 5000 }).catch(late);
     say((await sec.innerText()).split(N.errors['has-existing-domain']).length === 2 && (await reg.count()) === 0, 'the same found on saving the details: said once, and the form closes');
     await page.close(); }
   { const { page, sec, reg } = await open({ ...offered, pick: COM, registrant_on_file: true });
