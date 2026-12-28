@@ -18,7 +18,7 @@ export const WORDS = {
   },
   "verified_multi": {
     "title": "Thanks for confirming. Which design is your site?",
-    "body": "Your preview has several designs. Pick the ONE that becomes your site. Once you pick, the other designs and the preview bar go, and the site goes public within minutes, unless the design you pick holds a section marked as a sample: that waits for your own details, or for you to ask us to take it out. A later design change is a change request.",
+    "body": "Your preview has several designs. Pick the ONE that becomes your site. Once you pick, we check the site's facts one last time, then the other designs and the preview bar go and the site goes public, usually within 2 business days, unless the design you pick holds a section marked as a sample: that waits for your own details, or for you to ask us to take it out. A later design change is a change request.",
     "design_label": "Design {n}",
     "look_again": "Look again",
     "use_button": "Use this design",

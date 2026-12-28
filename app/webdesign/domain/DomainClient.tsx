@@ -70,6 +70,9 @@ export default function DomainClient() {
   if (!ready) return null;
   if (!session) return <div><H>{WORDS.not_signed_in.title}</H><P>{WORDS.not_signed_in.body}</P></div>;
 
+  // W689: a plan that is not running (ended, rejected, cancelled, past due) connects nothing, so no steps, no form and no "free 30 days"
+  if (d?.state === 'not-active') return <div><H>{WORDS.page.title}</H><P>{WORDS.page.not_active}</P></div>;
+
   const domain = d?.domain ?? null;
   const v = { domain: domain ?? '', dns_host: d?.dns_host ?? '', registrar: d?.registrar?.name ?? '', forwarding: d?.mail?.forwarding ?? '', target: (d?.records?.find((r) => r.kind === 'record') as { value?: string } | undefined)?.value ?? '' };
   const half = WORDS.status.half;
@@ -95,8 +98,7 @@ export default function DomainClient() {
           <P>{d?.registrar?.name ? fill(d?.dns_host ? WORDS.registrar.found_with_dns_host : WORDS.registrar.found, v) : d?.dns_host ? WORDS.registrar.not_found.split('. ')[0] + '.' : WORDS.registrar.not_found}</P>
           {d?.dns_host && <P>{fill(WORDS.dns_host.found, v)}</P>}
           {/* before launch the Worker shows no steps (critic W35 go-live follow-up 2): nothing would connect yet */}
-          {/* not-active (ended, rejected, cancelled): no promise of going public; rather_not below is the path (critic, second read) */}
-          {!d?.records ? (d?.state === 'not-active' ? null : <P>{d?.state === 'waiting-for-launch' ? WORDS.steps.waiting_for_launch : WORDS.steps.waiting_for_site}</P>) : (
+          {!d?.records ? <P>{d?.state === 'waiting-for-launch' ? WORDS.steps.waiting_for_launch : WORDS.steps.waiting_for_site}</P> : (
             <>
               <P>{WORDS.steps.intro}</P>
               {/* W341 (3): a registrar's own email forwarding, named before the owner makes the changes */}

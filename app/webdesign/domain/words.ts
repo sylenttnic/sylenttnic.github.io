@@ -4,7 +4,8 @@ export const WORDS = {
   "page": {
     "title": "Use the domain you already have",
     "intro": "Type your domain and we show you the two changes to make in your domain's settings. We check them for you and connect your site once both are set.",
-    "free_note": "This costs nothing extra, and you can do it during your free 30 days."
+    "free_note": "This costs nothing extra, and you can do it during your free 30 days.",
+    "not_active": "We cannot connect a domain for this business right now. Your domain is yours, and if you have a question, write to support@sylentt.com and say which business it is."
   },
   "not_signed_in": {
     "title": "Sign in first",
@@ -30,7 +31,7 @@ export const WORDS = {
   },
   "steps": {
     "waiting_for_site": "Your two steps will appear here shortly, once your site's address is ready.",
-    "waiting_for_launch": "Your two steps will appear here after your site goes public. That can take up to a day. Your site goes public after you pick your design (with one design, there is nothing to pick), or, if it holds a section marked as a sample, once you have replaced that section or asked us to take it out.",
+    "waiting_for_launch": "Your two steps will appear here within a day or so after your site goes public. Your site goes public after you pick your design (with one design, there is nothing to pick), or, if it holds a section marked as a sample, once you have replaced that section or asked us to take it out.",
     "intro": "Set these two things wherever your domain's settings are managed. Nothing else needs changing.",
     "step1": {
       "title": "Step 1: forward {domain} to www",

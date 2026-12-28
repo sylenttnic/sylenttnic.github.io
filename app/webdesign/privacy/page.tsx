@@ -33,7 +33,7 @@ export default function PrivacyPolicy() {
       </div>
       <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-ink mb-2">Privacy Policy</h1>
       <p className="text-sm text-ink/60 pb-6 mb-8 border-b border-border">
-        Sylentt Partners LLC &middot; Effective 7 December 2026
+        Sylentt Partners LLC &middot; Effective 28 December 2026
       </p>
 
       <p className="text-lg text-ink/90 mb-8">
@@ -56,6 +56,7 @@ export default function PrivacyPolicy() {
           <ul className="list-disc pl-6 space-y-2 mt-2">
             <li><strong>If you start the plan:</strong> your name, business name, email address and billing address, collected through Stripe.</li>
             <li><strong>If you need a new domain:</strong> your business&apos;s legal name and street address, your name, and the phone number and email address you give for the registration, which you give us on your account page so we can register the domain.</li>
+            <li><strong>If you connect a domain you already own:</strong> the domain name you type on our domain page. We then look up what anyone can see about it: the company it is registered with and the company that runs its DNS settings (where we can tell), its mail (MX) records, and what its www record and its forward are set to.</li>
             <li><strong>If you contact us:</strong> whatever you put in a form or an email.</li>
           </ul>
         </section>
@@ -72,8 +73,9 @@ export default function PrivacyPolicy() {
           <p>We use a small number of service providers to run the business, and they see only what they need to:</p>
           <ul className="list-disc pl-6 space-y-2 mt-2">
             <li><strong>Stripe</strong>: payment processing</li>
-            <li><strong>Cloudflare</strong>: hosting and delivery of website previews and of the sites we look after, and holding what you write in the change chat on your account page until 30 days after the last message in it, and the changes you send from it for up to 30 days, and photos you upload</li>
+            <li><strong>Cloudflare</strong>: hosting and delivery of website previews and of the sites we look after, and holding what you write in the change chat on your account page until 30 days after the last message in it, and the changes you send from it for up to 30 days, and photos you upload, and what we keep about a domain you already own and connect (section 6), whose settings we look up through Cloudflare&apos;s public DNS service</li>
             <li><strong>Cloudflare Registrar</strong>: registering a new domain in your business&apos;s name, if you need one, with the details you give for it on your account page. The domain&apos;s public record (WHOIS) hides your name, email address and street address where the registry allows it. Your state and country stay visible, and the phone number you give may be visible too.</li>
+            <li><strong>Domain registries</strong>: if you connect a domain you already own, we ask the public lookup service of the registry that runs its ending (such as .com) which company the domain is registered with. We send it the domain name and nothing else.</li>
             <li><strong>Anthropic</strong> (maker of the Claude AI models): our build and change work runs on Claude. It reads the information in section 1 to build your site, the change requests you send and any photos you send with them, and what you write in the change chat on your account page, so our system can turn it into a list of changes for you to check. Each chat message is sent with your earlier messages in the same conversation, the chat&apos;s replies, and a short summary of your account (your business name, your design and your plan).</li>
             <li><strong>GitHub</strong>: storing our own records, including the information in section 1, your site&apos;s files, and the change requests and photos you send us</li>
             <li><strong>Resend</strong>: sending our emails about your account and site (sign-in links, the email that confirms you control your business&apos;s address, and account notices), our replies to a business that asked for a preview on our page, and forwarding messages sent through your site&apos;s contact form to you</li>
@@ -104,6 +106,7 @@ export default function PrivacyPolicy() {
             <li><strong>Change requests you send:</strong> once you press Send these changes and our system records the request, what you asked for is kept in your site&apos;s records, with no set end date, and listed under Your changes on your account page while your plan runs. That includes a request we cannot make because it is outside the plan. Once your plan ends, your requests stay in your site&apos;s records but are no longer listed there. A request our system does not record is not kept there, and is deleted automatically within 30 days of your pressing Send, apart from the change chat it came from (above).</li>
             <li><strong>Photos you upload from your account page:</strong> the photo as you uploaded it is held in our account system at Cloudflare for up to 30 days, whether or not you send it, and is then deleted automatically. If you send it with a change request and our system records that request, we keep a copy of it in your site&apos;s records, with no set end date. That copy has the photo&apos;s location and its other hidden photo data removed.</li>
             <li><strong>Details you give for a new domain:</strong> kept in our account system at Cloudflare until the domain is registered and we have checked that its public record hides your name, email address and street address. We then delete them. If that check is not made or does not come back clear, or the domain is not registered, we keep them until your plan has ended and delete them then. Once the domain is registered, Cloudflare also holds them as its registered details; deleting our copy does not change the registration.</li>
+            <li><strong>A domain you already own and connect:</strong> the domain name and what we look up about it (section 2) are kept in our account system at Cloudflare. Once we try to connect it, the domain name and the result are also kept in your site&apos;s records. None of this has a set end date, and it stays after your plan ends.</li>
             <li><strong>Unsubscribe records:</strong> kept indefinitely - this is the only way we can be sure we never contact you again.</li>
             <li><strong>Purchase records:</strong> kept as long as tax and accounting law requires.</li>
           </ul>
