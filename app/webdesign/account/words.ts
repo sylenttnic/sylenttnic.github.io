@@ -170,7 +170,6 @@ export const WORDS = {
     "heading": "Start paying now",
     "offer": "Your free trial runs to {date}. If you would rather start paying now, you can end your free days early.",
     "button_label": "End my free days and pay now",
-  
     "confirm": {
       "title": "End your free days now?",
       "charge": "We charge the first $9.99 plus any applicable tax as soon as your request reaches Stripe.",
@@ -182,10 +181,8 @@ export const WORDS = {
       "confirm_button": "Yes, end my free days and pay now",
       "back_button": "Keep my free days"
     },
-  
     "sending": "Sending your request.",
     "pending": "We have your request. It goes to Stripe next, and the answer shows here once our system has recorded it. Pressing the button again does not ask twice. If no answer shows here by tomorrow, email support@sylentt.com and say which business it is.",
-  
     "results": {
       "ended": "You are on the paid monthly plan. Your first payment went through, and your free days have ended.",
       "processing": "We asked Stripe to start your paid plan, but its answer did not show whether your first payment went through. To find out where it stands, email support@sylentt.com and say which business it is.",
@@ -194,7 +191,6 @@ export const WORDS = {
       "not-in-trial": "Our records show your plan is no longer in its free 30 days, so this request changed nothing and charged nothing. Your plan above shows where it stands.",
       "refused": "Your request did not go through, and we have been told. Nothing was charged for it, and your plan has not changed. Please try again later, or email support@sylentt.com."
     },
-  
     "press": {
       "not_ready": "Your plan details are not showing here yet, so this cannot start. Please try again later, or email support@sylentt.com.",
       "not_available": "This button is not switched on yet. Your free trial runs to {date} as before.",
@@ -356,11 +352,11 @@ export const WORDS = {
     },
     "started": {
       "title": "We have started registering {name}",
-      "body": "We are using the details you gave us, so they can no longer be changed on this page. Once {name} is recorded as registered, this page will say so. If something in your details is wrong, email support@sylentt.com and say which business it is."
+      "body": "We are using the details you gave us, so they can no longer be changed on this page. The registrar may email a link to the address you gave, to confirm it. If you get that email, click the link in it. Check your spam folder too. Once {name} is recorded as registered, this page will say so. If something in your details is wrong, email support@sylentt.com and say which business it is."
     },
     "stalled": {
       "title": "We cannot yet confirm that {name} is registered",
-      "body": "We started registering {name} at least two days ago, and this page has no record that it was completed. It may not have gone through. That does not mean you did anything wrong. While your plan is running, it is ours to sort out: our system reports it to us. You have not been charged anything extra for the domain, and this does not take your site down. If you have a question, or something in your details is wrong, email support@sylentt.com and say which business it is."
+      "body": "We started registering {name} at least two days ago, and this page has no record that it was completed. It may not have gone through. The registrar may have emailed a link to the address you gave, to confirm it. If you find that email, click the link in it. Check your spam folder too. That does not mean you did anything wrong. While your plan is running, anything else is ours to sort out: our system reports it to us. You have not been charged anything extra for the domain, and this does not take your site down. If you have a question, or something in your details is wrong, email support@sylentt.com and say which business it is."
     },
     "bought": {
       "title": "{name} is registered",
@@ -380,6 +376,45 @@ export const WORDS = {
       "registration-in-progress": "These details were not saved, because we have started registering your domain with the details already on file, and those can no longer be changed here. If something in them is wrong, email support@sylentt.com and say which business it is.",
       "signed-out": "You are signed out, so your details were not saved. Ask for a sign-in link on the welcome page, then fill in the form again.",
       "failed": "That did not go through, so your details were not saved. Please try again, or email support@sylentt.com."
+    }
+  },
+  "new_domain": {
+    "heading": "A new domain name",
+    "ask": {
+      "body": "Need a domain name for your site? Ask us to look some up. We make them from your business's name and city, and show you the ones that can be registered for $20.00 or less, both for the first year and for renewal. You pick one. We register it in your business's name after your first successful payment, if it is still available then and still within that price limit.",
+      "have_one": "Already have a domain? Keep it, and connect it at sylentt.com/webdesign/domain/ instead.",
+      "button": "Look up names for my business"
+    },
+    "asking": "Sending your request.",
+    "looking": {
+      "title": "We are looking up names",
+      "body": "We have your request. Names are looked up once a day, so the answer usually shows here by the next day. Come back to this page to see it. If nothing shows after a few days, write to support@sylentt.com and say which business it is."
+    },
+    "none": {
+      "title": "We did not find a name to offer",
+      "body": "None of the names we looked up from your business's name and city could be offered. We offer only .com, .net, .co and .org names that can be registered for $20.00 or less, both for the first year and for renewal. To ask about another name, write to support@sylentt.com and say which business it is."
+    },
+    "choose": {
+      "title": "Pick your domain name",
+      "body": "When we last checked, the registrar said each of these names could be registered. The prices are the registrar's. Your plan includes the domain, so we do not charge you separately for it. Nothing is registered when you pick, and picking does not reserve the name. We register it after your first successful payment, if it is still available then and still $20.00 or less for the first year and for renewal. You can pick a different one until we start registering it.",
+      "first_year": "First year: {price}",
+      "renewal": "Renewal: {price} a year",
+      "pick_button": "Pick {name}",
+      "not_listed": "Want a name that is not listed? Write to support@sylentt.com, and say which business it is and the name you would like."
+    },
+    "picking": "Saving your pick.",
+    "picked": {
+      "title": "You picked {name}",
+      "body": "{name} is not registered or reserved yet. We register it after your first successful payment, if it is still available then and still $20.00 or less for the first year and for renewal. To register it, we also need your business's details saved in the next section. You can pick a different name until we start registering this one.",
+      "change_button": "Pick a different name"
+    },
+    "errors": {
+      "not-offered": "That name is not on your list now, so it was not picked. Reload this page to see the names you can pick, or write to support@sylentt.com and say which business it is.",
+      "registration-in-progress": "We have started registering the name you picked before, so it can no longer be changed here. If you have a question, write to support@sylentt.com and say which business it is.",
+      "already-registered": "Your domain is already registered, so a different name cannot be picked here. If you have a question, write to support@sylentt.com and say which business it is.",
+      "has-existing-domain": "Our records show a domain you already have for this site, so a new one cannot be set up here. To connect the one you have, go to sylentt.com/webdesign/domain/. If you want a new one instead, write to support@sylentt.com and say which business it is.",
+      "signed-out": "You are signed out, so that did not go through. Ask for a sign-in link on the welcome page, then try again.",
+      "failed": "That did not go through. Please try again, or write to support@sylentt.com and say which business it is."
     }
   }
 } as const;

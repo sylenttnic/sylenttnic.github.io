@@ -163,5 +163,10 @@ try {
     say(t.includes(withName(R.bought.title)) && t.includes(R.bought.body) && (await sec.locator('form').count()) === 0 && (await sec.getByRole('button').count()) === 0, 'bought: the bought block with the name, no form, no button');
     await page.close(); }
 } finally { await browser.close(); srv?.close(); }
+if (!argBase) { // W724: the ask and the pick, the block above this one; run here because the gate's list names this script
+  const { spawnSync } = await import('node:child_process');
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/account-new-domain-test.mjs')], { stdio: 'inherit' });
+  say(r.status === 0, 'account-new-domain-test holds');
+}
 console.log(bad ? `account-registrant-test: ${bad} FAILED` : 'account-registrant-test: all arms hold');
 process.exitCode = bad ? 1 : 0;
